@@ -6,6 +6,18 @@ A social app for sharing text, photos and videos, finding friends and chatting i
 | --- | --- |
 | ![Desktop landing page with sign-up and login](docs/design/desktop.jpg) | ![Mobile landing page](docs/design/mobile.jpg) |
 
+## How Expressify works
+
+Follow the moving dot from left to right. Each row shows one example request, and the caption explains the highlighted step.
+
+![Animated walkthrough of a photo upload, a MAAS conversation and an admin report review](docs/design/architecture.gif)
+
+[View the still diagram](docs/design/architecture.png) · [Explore the full pipeline](#application-pipeline) · [See all components](COMPONENT_DIAGRAM.md)
+
+- **Publish a photo.** The [post route](server/community.js) saves the image [on disk](server/files.js). MongoDB links the post to its media record in one transaction.
+- **Ask MAAS.** The [chat server](server/chat.js) saves the question, calls [MAAS](server/maas.js) and sends the saved answer back over the same WebSocket. This example follows a Gemini reply.
+- **Review reports.** The [admin route](server/admin.js) marks the reports the moderator saw as reviewed. New reports that arrived while the post was open stay in the queue.
+
 ## Run your own instance
 
 Every installation needs **your own MongoDB connection, Gemini API key and session secret**. Start with an empty MongoDB Atlas cluster or a local replica set that supports transactions. Use Node.js 22 or newer and npm.
