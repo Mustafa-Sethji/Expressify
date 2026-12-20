@@ -8,11 +8,11 @@ A social app for sharing text, photos and videos, finding friends and chatting i
 
 ## How Expressify works
 
-Follow the moving dot from left to right. Each row shows one example request, and the caption explains the highlighted step.
+The same Node.js server handles page requests, API calls and live messages. Follow the highlighted paths through **12 chapters** in this 58-second loop. The header explains each action. The bottom strip shows the command or endpoint and the data it touches.
 
-![Animated walkthrough of a photo upload, a MAAS conversation and an admin report review](docs/design/architecture.gif)
+![Animated Expressify system map tracing startup, login, profile uploads, posts, friends, notifications, reports, moderation, message history, live chat and MAAS replies](docs/design/system-tour.gif)
 
-[View the still diagram](docs/design/architecture.png) · [Explore the full pipeline](#application-pipeline) · [See all components](COMPONENT_DIAGRAM.md)
+[Open the full-size animation](docs/design/system-tour.gif) · [Jump to the still map](#application-pipeline) · [Watch the shorter three-example walkthrough](docs/design/architecture.gif)
 
 - **Publish a photo.** The [post route](server/community.js) saves the image [on disk](server/files.js). MongoDB links the post to its media record in one transaction.
 - **Ask MAAS.** The [chat server](server/chat.js) saves the question, calls [MAAS](server/maas.js) and sends the saved answer back over the same WebSocket. This example follows a Gemini reply.
@@ -60,6 +60,22 @@ node -e "const fs = require('node:fs'); fs.writeFileSync('.env.sticker', 'CREATO
 Restart the server. The app reads this optional file separately from credentials. Git ignores it. Anyone who can open the running site can view and save the sticker. Base64 is an encoding, not encryption. Keep personal details in the optional ignored `views/creator.local.ejs` partial only if you want them visible on that instance.
 
 ## Application pipeline
+
+[![Expressify architecture. Member and admin browsers use Express routes. Live messages use WebSockets. Feature modules share MongoDB, uploads go to local disk, and MAAS can call Gemini and Wikipedia.](docs/design/system-map.png)](docs/design/system-map.png)
+
+[Zoom into the 2880 × 3000 PNG](docs/design/system-map.png) · [Browse the source tree](FOLDER_STRUCTURE.md)
+
+Read the map from top to bottom. The arrows show which components a request uses. Responses travel back to the browser. The database box groups the main collections by feature. The [MongoDB structure](#mongodb-structure) lists the remaining collections.
+
+| Follow a path | Where to look in the code |
+| --- | --- |
+| Startup and sign-in | [index.js](server/index.js) opens the database connection. [app.js](server/app.js) sets up HTTP, sessions, authentication and CSRF checks. |
+| Profiles and posts | [files.js](server/files.js) writes validated uploads. [community.js](server/community.js) links media to posts through [store.js](server/store.js). |
+| Friends and activity | [community.js](server/community.js) records requests and notifications. [notifications.js](server/notifications.js) loads related records and marks the displayed items as read. |
+| Reports and moderation | Members submit reports through [community.js](server/community.js). [admin.js](server/admin.js) handles review, account controls and admin preferences. |
+| Conversations and AI | [chat.js](server/chat.js) serves history over HTTP and sends live messages over WebSockets. [maas.js](server/maas.js) handles local greetings, provider requests and factual lookups. |
+
+### Request and response flow
 
 ```mermaid
 flowchart TD
