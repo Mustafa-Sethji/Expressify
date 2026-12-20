@@ -1,0 +1,167 @@
+# Expressify
+
+A social app for sharing text, photos and videos, finding friends and chatting in real time. Members can react, comment, report posts and talk to MAAS, the built-in assistant. Administrators can review reports, feature posts and manage accounts.
+
+| Desktop | Mobile |
+| --- | --- |
+| ![Desktop landing page with sign-up and login](docs/design/desktop.jpg) | ![Mobile landing page](docs/design/mobile.jpg) |
+
+## Run your own instance
+
+Every installation needs **your own MongoDB connection, Gemini API key and session secret**. Start with an empty MongoDB Atlas cluster or a local replica set that supports transactions. Use Node.js 22 or newer and npm.
+
+From the folder containing `package.json`, run the following on macOS or Linux.
+
+```sh
+npm ci
+cp -n .env.example .env
+chmod 600 .env
+openssl rand -hex 32
+```
+
+Edit the local `.env` file. On Windows, copy the template manually and generate a secret with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+
+| Required variable | What to supply |
+| --- | --- |
+| `MONGODB_URI` | Your MongoDB Drivers URI. For Atlas, allow your IP, percent-encode credentials and grant the database user read/write access to `NEW_EXPRESSIFY`. The app selects that database by name. |
+| `MAAS_GEMINI_API_KEY` | Your own key from [Google AI Studio](https://aistudio.google.com/apikey). Set `MAAS_GEMINI_MODEL` to a model available to your key. |
+| `SESSION_SECRET` | Paste the random output generated above. This signs the session cookie. Keep it stable across restarts. |
+
+Run `npm start`, open [Expressify](http://127.0.0.1:8080/) and register a new account. Startup checks for missing values before connecting. Restart after editing configuration. Override `HOST` and `PORT` as needed. Use `SECURE_COOKIES=true` when serving over HTTPS.
+
+For [admin access](http://127.0.0.1:8080/admin/login), set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` before startup. Remove the bootstrap password after creation. Changing it later does not reset an existing administrator's password.
+
+### Keep local data private
+
+Commit only the blank credential template. Git ignores local environment files, uploaded media, local creator details and database dumps in `dump/`. Member profiles, sessions and conversations live in MongoDB. Anyone connecting to the same database can share its data, so use a separate cluster for an independent installation. Upload URLs are publicly accessible on a running server.
+
+Use Git to publish the project. Dragging the entire working folder into a browser can bypass ignore rules. Review `git status --short` and `git diff --cached --name-only` before committing. If credentials were previously published, rotate them. Ignore rules cannot erase earlier commits.
+
+### Optional About sticker
+
+Fresh checkouts display the Expressify logo. To use your own WebP, run this command from the project root with a local image outside the repository.
+
+```sh
+node -e "const fs = require('node:fs'); fs.writeFileSync('.env.sticker', 'CREATOR_STICKER_WEBP=' + fs.readFileSync(process.argv[1]).toString('base64'), {flag:'wx', mode:0o600})" /path/to/portrait.webp
+```
+
+Restart the server. The app reads this optional file separately from credentials. Git ignores it. Anyone who can open the running site can view and save the sticker. Base64 is an encoding, not encryption. Keep personal details in the optional ignored `views/creator.local.ejs` partial only if you want them visible on that instance.
+
+## Application pipeline
+
+```mermaid
+flowchart TD
+    A[Node startup] --> B[Load dotenv and check configuration]
+    B --> C[Connect MongoDB and check indexes]
+    C --> D[Create MAAS and optional admin if missing]
+    D --> E[HTTP server]
+    E --> F[Express headers and static middleware]
+    F --> G[Public assets and uploads]
+    F --> H[Form parser and MongoDB session]
+    H --> I[Parse allowed uploads and check POST CSRF token]
+    I --> J[Public auth or protected member and admin routes]
+    J --> K[Validate input and permissions]
+    K --> L[Store queries and transactions]
+    K --> M[Save uploaded files]
+    L --> N[EJS page, redirect or API response]
+    K --> O[Error middleware]
+    E --> P[WebSocket upgrade at /ws]
+    P --> Q[Check origin, session and conversation access]
+    Q --> R[Forward typing or persist message]
+    R --> S[Deliver socket event]
+    R --> T[MAAS local reply or Gemini]
+    T --> U[Wikipedia fallback for factual questions]
+    T --> V[Save assistant response]
+    U --> V
+    V --> S
+```
+
+See the [component diagram](COMPONENT_DIAGRAM.md) and [source tree](FOLDER_STRUCTURE.md).
+
+## Technologies and middleware
+
+| Layer | Implementation |
+| --- | --- |
+| Interface | EJS templates, browser JavaScript, CSS, Tailwind CSS, PostCSS, Autoprefixer, Font Awesome and OGL for WebGL |
+| Runtime | Node.js HTTP server, Express 5 routers, dotenv and native fetch |
+| Request handling | Custom response headers, express.static, express.urlencoded (64 KB), Multer for single-file multipart uploads (10 MB) and centralized error handling |
+| Authentication | bcryptjs password hashes, express-session, connect-mongo, HTTP-only SameSite=Lax cookie, member and admin access checks |
+| POST protection | Session CSRF token supplied as `_csrf` or `X-XSRF-TOKEN` |
+| Storage and messaging | MongoDB Node.js driver, replica-set transactions, filesystem media and ws WebSockets |
+| Tests | Node test runner, mongodb-memory-server and simulated provider responses |
+
+## MongoDB structure
+
+The [store](server/store.js) allocates numeric IDs using counters and adds `createdAt` on insert. References below are document IDs. The table shows key fields and relationships.
+
+| Collection | Purpose and relationships |
+| --- | --- |
+| users | Unique email and username, password hash, profilePicture, status, theme and privacy flags. Includes MAAS. |
+| admins | Unique email, password hash, name, role, theme and passwordVersion |
+| posts | user → users, optional media → media, content, location and scheduling |
+| media | user → users, file path and metadata. Files live in `uploads/posts/`. Avatars live in `uploads/profiles/`. |
+| likes | Unique post and user pair |
+| comments | post → posts, user → users, comment text and creation time |
+| comment_likes | Unique comment and user pair |
+| post_hashtags | Post reference for hashtag associations |
+| friend_requests | sender and receiver → users, status. Unique ordered pair |
+| chat_messages | sender and receiver → users, message history indexed by creation time |
+| notifications | Recipient user and time-ordered activity |
+| settings | Unique user reference for settings records |
+| report | Unique contentType, contentId and reporterId combination, reason and review status |
+| admin_notifications | Moderation records indexed by postId |
+| counters | Collection name as _id and incrementing value |
+| sessions | Session data and expiry managed by connect-mongo |
+
+Back up MongoDB and both upload directories together. Signing out clears MAAS conversation history.
+
+## First-party routes and APIs
+
+These routes are implemented in this repository. Page routes return HTML or redirects. Member actions require a signed-in session. All POST requests require a CSRF token.
+
+| Method | Path | Purpose or input |
+| --- | --- | --- |
+| GET | `/`, `/auth`, `/admin/login` | Landing and authentication pages |
+| GET | `/creator.webp` | Public About sticker when configured |
+| POST | `/auth/register`, `/auth/login`, `/logout` | Member account and session actions |
+| POST | `/admin/login`, `/admin/logout` | Admin session actions |
+| GET | `/home`, `/profile?id=…`, `/posts` | Home, member profile and posts page |
+| GET | `/feed`, `/friends`, `/explore` | Search with q. Explore redirects to feed |
+| GET | `/notifications`, `/dm`, `/settings` | Activity, chat and preferences |
+| POST | `/settings/:option` | account, password, theme, privacy or profile-picture. Upload field is profile_picture |
+| POST | `/posts` | Create a post with content, place and optional media |
+| POST | `/api/likes?post_id=…` | Toggle a like |
+| GET | `/api/get_comments?post_id=…` | Read comments |
+| POST | `/api/comments` | Add with post_id and comment, or delete with action=delete and comment_id |
+| POST | `/api/delete_post`, `/api/report_post` | Send post_id and include reason for a report |
+| POST | `/api/friend_request` | Query parameters user_id, action and optional request_id. Actions include send, accept, reject, cancel and unfriend |
+| GET | `/api/dm/friends`, `/api/dm/history?friendId=…` | Chat contacts and conversation history |
+| WebSocket | `/ws` | Send type, receiverId and either content or typing. Receive message, typing or error events |
+| GET | `/admin/`, `/admin/dashboard` | Moderation overview |
+| GET | `/admin/settings` | Current admin appearance and password settings |
+| POST | `/admin/settings/theme` | Save light or dark theme for the current admin |
+| POST | `/admin/settings/password` | Verify current password, update hash and revoke other admin sessions |
+| GET | `/admin/users`, `/admin/users/:id`, `/admin/posts`, `/admin/posts/:id` | Admin lists and details |
+| POST | `/admin/users/ban`, `/admin/users/delete` | Account moderation |
+| POST | `/admin/posts/review`, `/admin/posts/feature`, `/admin/posts/delete` | Report review, featuring and removal |
+
+## External services
+
+[MAAS](server/maas.js) handles greetings locally. For other questions it can send the current message to a provider. Keep sensitive information out of assistant prompts.
+
+| Provider | Method and endpoint | Usage |
+| --- | --- | --- |
+| Google Gemini | POST `generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | Default assistant replies using the server's Gemini key |
+| Wikipedia | GET `en.wikipedia.org/w/api.php` | Fallback lookup for explicit factual questions when no answer is available |
+| OpenAI | POST `api.openai.com/v1/responses` | Alternate adapter in the MAAS module when only OPENAI_API_KEY is supplied. Normal startup requires Gemini, so this branch is inactive by default |
+| UNPKG | GET `unpkg.com/ogl` | Browser import of the OGL graphics library |
+
+## Development and tests
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Restart automatically when server files change |
+| `npm run tailwind:build` | Regenerate the included CSS after changing utility classes |
+| `npm run tailwind:watch` | Rebuild styles during development |
+| `npm test` | Run integration and provider tests with a temporary replica set and upload directory. The first run may download a MongoDB binary |
+| `node --test test/maas.test.js` | Run only the provider tests |

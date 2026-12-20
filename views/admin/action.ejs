@@ -1,0 +1,9 @@
+<form method="post" action="/admin/<%= path %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="id" value="<%= id %>">
+    <% if (typeof warning === 'string') { %>
+        <button type="button" class="btn danger" data-warning="<%= warning %>"><%= label %></button>
+    <% } else { %>
+        <button type="submit" class="btn"><%= label %></button>
+    <% } %>
+</form>

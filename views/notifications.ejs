@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notifications - Expressify</title>
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/community.css" />
+    <link rel="stylesheet" href="/css/notifications.css" />
+</head>
+<body data-theme="<%= currentTheme %>" class="<%= currentTheme %>-theme">
+    <div class="container">
+        <%- include('fragments/navigation', {page: 'notifications'}) %>
+        <main class="content activity-page">
+            <div class="activity-wrap">
+                <h1>Notifications<svg viewBox="0 0 60 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+                    <g transform="rotate(16 30 26)">
+                        <circle cx="30" cy="40" r="7" fill="var(--acid)"/>
+                        <path d="M30 9V5M12 38c10-8 0-27 18-27s8 19 18 27q-16 3-36 0Z" fill="var(--bg-primary)"/>
+                        <path d="M7 24q-1-9 6-15M47 9q6 6 6 13"/>
+                    </g>
+                </svg></h1>
+                <nav class="activity-filters" aria-label="Filter notifications">
+                    <% for (const [key, label] of [['all','All'],['likes','Likes'],['comments','Comments'],['friends','Friends']]) { %>
+                        <a href="<%= key === 'all' ? '/notifications' : '/notifications?filter=' + key %>"
+                           <%- filter === key ? 'aria-current="page"' : '' %>><%= label %></a>
+                    <% } %>
+                </nav>
+
+                <% if (!items.length) { %>
+                    <section class="activity-empty">
+                        <img src="/assets/quiet-inbox.svg" width="232" height="164" alt="" />
+                        <% if (newest) { %>
+                            <h2>No older notifications</h2>
+                        <% } else if (filter === 'all') { %>
+                            <h2>No notifications yet</h2>
+                            <p>Likes, comments and friend requests will show up here.</p>
+                            <a href="/feed">Browse feed <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <% } else { %>
+                            <h2><%= {likes:'No likes yet', comments:'No comments yet', friends:'No friend updates yet'}[filter] %></h2>
+                            <a href="/notifications">View all notifications</a>
+                        <% } %>
+                    </section>
+                <% } %>
+
+                <% const fresh = items.filter(item => item.fresh);
+                   const previous = items.filter(item => !item.fresh);
+                   const groups = [['New', fresh], [fresh.length || newest ? 'Earlier' : 'Recent', previous]];
+                   for (const [label, group] of groups) {
+                       if (!group.length) continue; %>
+                    <section class="activity-group" aria-label="<%= label %>">
+                        <h2><%= label %><% if (label === 'New') { %><span><%= group.length %></span><% } %></h2>
+                        <ul class="activity-list">
+                            <% for (const item of group) { %>
+                                <%- include('fragments/activity', { item }) %>
+                            <% } %>
+                        </ul>
+                    </section>
+                <% } %>
+                <% if (newest || older) { %>
+                    <nav class="activity-pages" aria-label="Notification history">
+                        <% if (newest) { %><a href="<%= newest %>">Back to latest</a><% } %>
+                        <% if (older) { %><a href="<%= older %>">Older notifications <i class="fas fa-arrow-right" aria-hidden="true"></i></a><% } %>
+                    </nav>
+                <% } %>
+            </div>
+        </main>
+    </div>
+    <script src="/js/app.js"></script>
+    <script src="/js/notifications.js"></script>
+</body>
+</html>

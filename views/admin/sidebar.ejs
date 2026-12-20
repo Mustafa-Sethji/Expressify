@@ -1,0 +1,33 @@
+<div class="admin-sidebar">
+        <div class="admin-brand">
+            <img alt="Logo" src="/assets/mark.svg">
+            <div>
+                <h2>Expressify</h2>
+                <span>Admin Panel</span>
+            </div>
+        </div>
+
+        <div class="admin-nav">
+            <a href="/admin/dashboard" class="<%= activeMenu === 'dashboard' ? 'active' : '' %>">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a href="/admin/users" class="<%= activeMenu === 'users' ? 'active' : '' %>">
+                <i class="fas fa-users"></i> User Management
+            </a>
+            <a href="/admin/posts" class="<%= activeMenu === 'posts' ? 'active' : '' %>">
+                <i class="fas fa-file-alt"></i> Post Management
+            </a>
+
+            <div style="flex-grow: 1;"></div>
+
+            <a href="/home">
+                <i class="fas fa-sign-out-alt fa-flip-horizontal"></i> Back to Site
+            </a>
+            <form action="/admin/logout" method="post" style="background:transparent;box-shadow:none;padding:0">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="admin-logout" type="submit">
+                <i class="fas fa-power-off"></i> Logout
+                </button>
+            </form>
+        </div>
+    </div>

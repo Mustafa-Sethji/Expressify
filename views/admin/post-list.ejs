@@ -1,0 +1,28 @@
+<div class="panel">
+    <% if (!posts.length) { %><p class="empty"><%= empty %></p><% } %>
+    <% for (const post of posts) { %>
+        <% const video = post.fileType?.startsWith('video/'); %>
+        <div class="post-row">
+            <a href="/admin/posts/<%= post.id %>" class="row">
+                <% if (post.filePath && !video) { %>
+                    <img class="preview" src="<%= post.filePath %>" alt="" loading="lazy">
+                <% } else { %>
+                    <span class="preview" aria-hidden="true">
+                        <% if (video) { %><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>
+                        <% } else { %><svg><use href="/assets/ui.svg#feed"/></svg><% } %>
+                    </span>
+                <% } %>
+                <span class="summary">
+                    <strong><%= post.content ? post.content.slice(0, 140) : video ? 'Video' : 'Photo' %></strong>
+                    <small><%= post.username %> · <%= formatDate(post.createdAt, 'MMM dd, yyyy') %></small>
+                </span>
+                <% if (post.featured) { %><svg class="featured" viewBox="0 0 24 24" role="img" aria-label="Featured"><path d="m12 2 3 6.4 7 .9-5 5 1.3 7L12 18l-6.3 3.3 1.3-7-5-5 7-.9Z"/></svg><% } %>
+                <% if (post.reportCount) { %><span class="report-tag"><%= post.reportCount %> <%= post.reportCount === 1 ? 'report' : 'reports' %></span><% } %>
+                <svg class="chevron" aria-hidden="true"><use href="/assets/ui.svg#next"/></svg>
+            </a>
+            <% if (typeof allowDelete !== 'undefined' && allowDelete) { %>
+                <%- include('action', {path: 'posts/delete', id: post.id, label: 'Delete post', warning: 'This permanently deletes this post and its comments.'}) %>
+            <% } %>
+        </div>
+    <% } %>
+</div>

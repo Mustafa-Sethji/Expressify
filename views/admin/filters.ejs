@@ -1,0 +1,16 @@
+<form class="filters" action="/admin/<%= section %>" method="get" role="search">
+    <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input type="search" maxlength="100" name="q" placeholder="<%= placeholder %>" aria-label="<%= placeholder %>" value="<%= q %>">
+    </label>
+    <select name="filter" aria-label="Filter <%= section %>">
+        <% for (const [key, text] of Object.entries(options)) { %>
+            <option value="<%= key %>" <%= filter === key ? 'selected' : '' %>><%= text %></option>
+        <% } %>
+    </select>
+    <button class="btn primary" type="submit">Search</button>
+</form>
+<div class="list-head">
+    <p><%= pager.total.toLocaleString('en-US') %> <%= pager.total === 1 ? section.slice(0, -1) : section %></p>
+    <% if (q || filter !== 'all') { %><a href="/admin/<%= section %>">Clear filters</a><% } %>
+</div>

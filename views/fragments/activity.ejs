@@ -1,0 +1,43 @@
+<%
+    const { actor, postId, createdAt, type } = item;
+    const details = new Map([
+        ['like', ['heart', 'liked your post']],
+        ['comment', ['comment', 'commented on your post']],
+        ['friend_request', ['user-plus', 'sent you a friend request']],
+        ['friend_accepted', ['user-check', 'accepted your friend request']],
+    ]).get(type);
+    const profile = actor ? '/profile?id=' + actor._id : null;
+    const destination = postId ? '/home#post-' + postId : profile;
+    const photo = avatar(actor?.profilePicture);
+%>
+<li class="activity-row" data-notification-id="<%= item.id %>" data-type="<%= type %>">
+    <a class="activity-face" <% if (profile) { %>href="<%= profile %>" aria-label="View <%= actor.username %>’s profile"<% } %>>
+        <% if (actor && photo === '/assets/avatar.svg') { %>
+            <span class="activity-initial shade-<%= actor._id % 4 %>" aria-hidden="true"><%= Array.from(actor.username)[0]?.toUpperCase() %></span>
+        <% } else { %>
+            <img src="<%= actor ? photo : '/assets/mark.svg' %>" width="48" height="48" alt="" loading="lazy" />
+        <% } %>
+        <span class="activity-symbol" aria-hidden="true"><i class="fas fa-<%= details?.[0] || 'bell' %>"></i></span>
+    </a>
+    <a class="activity-info" <% if (destination) { %>href="<%= destination %>"<% } %>>
+        <span class="activity-summary">
+            <% if (actor && details) { %><strong><%= actor.username %></strong> <%= details[1] %><% } else { %><%= item.message %><% } %>
+        </span>
+        <% if (item.preview) { %><span class="activity-preview"><%= item.preview %></span><% } %>
+        <time datetime="<%= createdAt.toISOString() %>" title="<%= formatDate(createdAt, 'MMM d, yyyy HH:mm') %>"><%= formatDate(createdAt, 'MMM d, yyyy HH:mm') %></time>
+    </a>
+    <% if (item.requestId) { %>
+        <div class="invite" data-sender="<%= actor._id %>" data-request="<%= item.requestId %>">
+            <div class="invite-controls" role="group" aria-label="Friend request from <%= actor.username %>">
+                <button type="button" data-response="accept">Accept</button>
+                <button type="button" data-response="reject">Decline</button>
+            </div>
+            <span role="status"></span>
+        </div>
+    <% } else if (postId) { %>
+        <a class="activity-target" href="<%= destination %>" aria-label="Open post">
+            <% if (item.image) { %><img src="<%= item.image %>" width="56" height="56" alt="" loading="lazy" />
+            <% } else { %><i class="fas fa-<%= item.video ? 'play' : 'arrow-right' %>" aria-hidden="true"></i><% } %>
+        </a>
+    <% } %>
+</li>

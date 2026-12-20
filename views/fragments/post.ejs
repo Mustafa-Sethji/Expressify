@@ -1,0 +1,49 @@
+<article class="post home-post-card" id="post-<%= post.id %>" data-post-id="<%= post.id %>" data-user-id="<%= post.userId %>">
+    <header class="post-header">
+        <a class="post-user" href="/profile?id=<%= post.userId %>">
+            <img class="post-avatar" src="<%= avatar(post.profilePicture) %>" alt="" />
+            <span class="post-user-info">
+                <strong><%= post.username %></strong>
+                <span class="post-meta-line">
+                    <% if (post.place) { %><span class="post-place"><i class="fas fa-location-dot" aria-hidden="true"></i> <%= post.place %></span><% } %>
+                    <time class="post-date post-date-relative" datetime="<%= post.createdAt.toISOString() %>" data-post-ts="<%= post.createdAt.getTime() %>" title="<%= formatDate(post.createdAt, 'MMM d, yyyy HH:mm') %>"><%= formatDate(post.createdAt, 'MMM dd, yyyy') %></time>
+                </span>
+            </span>
+        </a>
+        <details class="post-options" name="post-options">
+            <summary aria-label="Post options" title="Post options">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="4.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/>
+                </svg>
+            </summary>
+            <div class="post-choices">
+                <button type="button" data-action="copy"><i class="fas fa-link" aria-hidden="true"></i>Copy link</button>
+                <button type="button" data-action="report"><i class="far fa-flag" aria-hidden="true"></i>Report post</button>
+                <% if (post.userId === currentUser.id) { %>
+                    <button type="button" data-action="delete"><i class="far fa-trash-can" aria-hidden="true"></i>Delete post</button>
+                <% } %>
+            </div>
+        </details>
+    </header>
+    <% if (post.content) { %><p class="post-content"><%= post.content %></p><% } %>
+    <%- include('media', {post}) %>
+    <div class="post-actions">
+        <button type="button" class="post-action like-btn <%= post.userLiked ? 'liked' : '' %>" aria-label="Like post"
+            aria-pressed="<%= !!post.userLiked %>" onclick="likePost(this)" data-post-id="<%= post.id %>">
+            <i class="<%= post.userLiked ? 'fas' : 'far' %> fa-heart" aria-hidden="true"></i>
+            <span class="like-count"><%= post.likeCount %></span>
+        </button>
+        <button type="button" class="post-action comment-btn" aria-label="Comments"
+            onclick="toggleComments(this)" data-post-id="<%= post.id %>">
+            <i class="far fa-comment" aria-hidden="true"></i>
+            <span class="comment-count"><%= post.commentCount %></span>
+        </button>
+    </div>
+    <div class="comments-section" style="display:none" id="comments-<%= post.id %>">
+        <div class="comments-container" id="comments-container-<%= post.id %>"></div>
+        <form class="comment-form" onsubmit="addComment(this); return false;" data-post-id="<%= post.id %>">
+            <textarea class="comment-input" aria-label="Comment" placeholder="Write a comment…" rows="1" id="comment-input-<%= post.id %>"></textarea>
+            <button type="submit" class="comment-submit" aria-label="Post comment"><i class="fas fa-paper-plane"></i></button>
+        </form>
+    </div>
+</article>

@@ -1,0 +1,23 @@
+<%- include('header', {title: 'User details', current: 'users', back: true}) %>
+<section class="panel account">
+    <%- include('avatar', {user}) %>
+    <div class="identity">
+        <h2><%= user.username %></h2>
+        <p><%= user.email %></p>
+        <small>Joined <%= formatDate(user.createdAt, 'MMM dd, yyyy') %> · <%= user.status === 'banned' ? 'Banned' : 'Active' %></small>
+    </div>
+    <div class="actions">
+        <%- include('action', {
+            path: 'users/ban', id: user.id, label: user.status === 'banned' ? 'Unban user' : 'Ban user',
+            warning: user.status === 'banned' ? null : user.username + ' will lose access until you unban this account.'
+        }) %>
+        <%- include('action', {
+            path: 'users/delete', id: user.id, label: 'Delete user',
+            warning: 'This permanently removes ' + user.username + ' and their posts and comments.'
+        }) %>
+    </div>
+</section>
+<div class="section-head"><h2>Published posts (<%= pager.total %>)</h2></div>
+<%- include('post-list', {allowDelete: true, empty: 'This user hasn’t published any posts.'}) %>
+<%- include('pages') %>
+<%- include('footer') %>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Friends - Expressify</title>
+
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/community.css" />
+</head>
+
+<body data-theme="<%= currentTheme %>" class="<%= currentTheme + '-theme' %>">
+
+<div class="container">
+
+    <!-- NAVBAR -->
+    <%- include('fragments/navigation', {page: 'friends'}) %>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- HEADER -->
+        <div class="friends-header-row">
+            <h2>
+                <i class="fas fa-users"></i>
+                <span><%= searchQuery != null && !!searchQuery ? 'Search Results' : 'Friends' %></span>
+            </h2>
+        </div>
+
+        <!-- 🔍 SEARCH -->
+        <form method="get" class="feed-find-form" action="/friends">
+            <i class="fas fa-search"></i>
+
+            <input type="text"
+                   aria-label="Find people by username" name="q"
+                   placeholder="Find people by username..." value="<%= searchQuery != null ? searchQuery : '' %>" />
+
+            <button type="submit" class="primary-button">
+                <i class="fas fa-arrow-right"></i> Search
+            </button>
+        </form>
+
+        <!-- USERS -->
+        <div class="users-grid">
+
+            <% for (const uw of users) { %>
+                <div class="user-card">
+
+                    <img class="user-avatar" src="<%= avatar(uw.user.profilePicture) %>" alt="<%= uw.user.username %>" />
+
+                    <div class="user-info">
+                        <h4><%= uw.user.username %></h4>
+
+                        <% if (uw.user.bio) { %><p class="user-bio"><%= uw.user.bio %></p><% } %>
+
+                        <div class="friend-actions">
+
+
+
+                                <!-- NONE -->
+                                <% if (uw.status === 'NONE') { %><button type="button"
+                                        class="friend-btn add-friend"
+
+                                        onclick="handleFriendRequest(this, 'send')" data-user-id="<%= uw.user.id %>">
+                                    <i class="fas fa-user-plus"></i> Add Friend
+                                </button><% } %>
+
+                                <!-- SENT -->
+                                <% if (uw.status === 'PENDING_SENT') { %><button type="button"
+                                        class="friend-btn cancel-request"
+
+                                        onclick="handleFriendRequest(this, 'cancel')" data-user-id="<%= uw.user.id %>">
+                                    <i class="fas fa-user-clock"></i> Cancel
+                                </button><% } %>
+
+                                <!-- RECEIVED -->
+                                <% if (uw.status === 'PENDING_RECEIVED') { %>
+                                    <button type="button" class="friend-btn accept"
+
+                                            onclick="handleFriendRequest(this, 'accept')" data-user-id="<%= uw.user.id %>">
+                                        <i class="fas fa-check"></i> Accept
+                                    </button>
+
+                                    <button type="button" class="friend-btn reject"
+
+                                            onclick="handleFriendRequest(this, 'reject')" data-user-id="<%= uw.user.id %>">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                <% } %>
+
+                                <!-- FRIENDS -->
+                                <% if (uw.status === 'FRIENDS') { %>
+                                    <a class="friend-btn view-profile" href="/profile?id=<%= uw.user.id %>">
+                                        <i class="fas fa-user"></i> View Profile
+                                    </a>
+                                    <button type="button" class="friend-btn unfriend"
+
+                                            onclick="handleFriendRequest(this, 'unfriend')" data-user-id="<%= uw.user.id %>">
+                                        <i class="fas fa-user-minus"></i> Unfriend
+                                    </button>
+                                <% } %>
+
+
+
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- EMPTY -->
+            <% if (!users.length) { %><p>No users found.</p><% } %>
+
+        </div>
+    </div>
+</div>
+<script src="/js/app.js"></script>
+<!-- SCRIPT -->
+<script>
+function handleFriendRequest(btn, action) {
+    const userId = btn.getAttribute('data-user-id');
+
+    fetch('/api/friend_request?user_id=' + userId + '&action=' + action, {
+        method: 'POST',
+        headers: { 'X-XSRF-TOKEN': getCsrfToken() },
+        credentials: 'same-origin'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success === 'true') {
+            location.reload();
+        } else {
+            alert(data.message || 'Failed');
+        }
+    })
+    .catch(() => alert('Error'));
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create a post - Expressify</title>
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/community.css" />
+    <link rel="stylesheet" href="/css/composer.css" />
+</head>
+
+<body data-theme="<%= currentTheme %>" class="<%= currentTheme + '-theme' %>">
+    <div class="container">
+        <%- include('fragments/navigation', {page: 'posts'}) %>
+        <main class="content composer-page">
+            <div class="composer-wrap">
+                <h1>Create a post<svg viewBox="0 0 43 36" fill="none" aria-hidden="true">
+                    <path d="M4 21Q7 10 10 4M15 24L29 9M21 32L39 27" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                </svg></h1>
+
+                <form id="composer" method="post" enctype="multipart/form-data" action="/posts">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <div class="media-stage" id="media-stage">
+                        <input type="file" id="post-media" name="media" aria-label="Add a photo or video"
+                            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,.mov" />
+                        <label class="media-picker" for="post-media">
+                            <span class="photo-stack" aria-hidden="true">
+                                <span class="print print-camera"></span>
+                                <span class="print print-skater"></span>
+                                <svg class="print-marks" viewBox="0 0 310 201" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M26 47L8 42M34 36L18 20M46 28L40 11" stroke-width="4"/>
+                                    <path d="M258 7c0 14-5 21-16 23 13 0 19 5 21 17 0-13 5-19 16-22-13 0-19-5-21-18Z" fill="currentColor" stroke-width="2"/>
+                                    <path d="M279 38q1 10-8 13 9-1 12 9 0-10 8-13-10 1-12-9Z" fill="currentColor" stroke="none"/>
+                                </svg>
+                                <span class="plus-sticker"></span>
+                            </span>
+                            <strong>Add a photo or video</strong>
+                            <span class="picker-note"><span class="drag-hint">Drag it here or </span><span class="browse-link">Choose a file</span></span>
+                            <span class="picker-limit">10 MB max</span>
+                        </label>
+                        <div class="composer-preview" hidden>
+                            <img alt="Selected photo" hidden />
+                            <video controls playsinline preload="metadata" hidden></video>
+                            <span class="preview-fallback" hidden></span>
+                            <div class="preview-tools">
+                                <button type="button" id="change-media">Change</button>
+                                <button type="button" id="remove-media" aria-label="Remove attachment">
+                                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="post-details">
+                        <div class="composer-author">
+                            <img src="<%= avatar(currentUser.profilePicture) %>" alt="" width="44" height="44" />
+                            <strong><%= currentUser.username %></strong>
+                        </div>
+                        <div class="caption-box">
+                            <div class="field-title">
+                                <label for="post-caption">Caption</label>
+                                <span id="caption-count">0 / 8,000</span>
+                            </div>
+                            <textarea id="post-caption" name="content" maxlength="8000" rows="5"
+                                placeholder="Write a caption…" aria-describedby="caption-count"></textarea>
+                        </div>
+                        <div class="place-box">
+                            <div class="field-title">
+                                <label for="post-place">Place</label>
+                                <span>Optional</span>
+                            </div>
+                            <div class="place-field">
+                                <i class="fas fa-location-dot" aria-hidden="true"></i>
+                                <input type="text" id="post-place" name="place" placeholder="Add a place"
+                                    autocomplete="off" maxlength="100" />
+                            </div>
+                        </div>
+                        <p role="alert" class="composer-error"><%= errorMessage %></p>
+                        <button class="share-post" type="submit">
+                            <span>Post</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true">
+                                <path d="m21 3-7 18-4-7-7-4 18-7Zm0 0L10 14"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    <script src="/js/app.js"></script>
+    <script src="/js/composer.js"></script>
+</body>
+</html>

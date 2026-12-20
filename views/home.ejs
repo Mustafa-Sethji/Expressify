@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home - Expressify</title>
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/community.css" />
+    <link rel="stylesheet" href="/css/stream.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+</head>
+<body class="page-home <%= currentTheme %>-theme" data-theme="<%= currentTheme %>">
+    <a href="#main-content" class="skip-to-main">Skip to feed</a>
+    <div class="container">
+        <%- include('fragments/navigation', {page: 'home'}) %>
+        <div class="content front-page">
+            <div class="home-columns">
+                <main id="main-content" tabindex="-1">
+                    <header class="timeline-title">
+                        <h1>Home<svg viewBox="0 0 104 48" aria-hidden="true">
+                            <path d="M2 33q18-25 34-10c16 14-13 20-10 7C30 16 53 34 66 17" stroke-dasharray="4 5"/>
+                            <path d="m61 11 35-7-16 32-5-15-14-10Z" fill="var(--acid)"/>
+                            <path d="M96 4 75 21l-3 9 6-3"/>
+                        </svg></h1>
+                        <div class="view-switch" role="group" aria-label="Post layout" hidden>
+                            <button type="button" aria-pressed="true" aria-controls="latest"><svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#list"/></svg>Latest</button>
+                            <button type="button" aria-pressed="false" aria-controls="gallery"><svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#grid"/></svg>Gallery</button>
+                        </div>
+                    </header>
+
+                    <div id="latest">
+                        <form id="composer" data-member="<%= currentUser.id %>" action="/posts" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="_csrf" value="<%= csrf %>">
+                            <div id="media-stage">
+                                <div class="quick-line">
+                                    <a href="/profile" class="quick-author" aria-label="My profile">
+                                        <img src="<%= avatar(currentUser.profilePicture) %>" alt="" width="42" height="42"/>
+                                    </a>
+                                    <textarea id="post-caption" name="content" rows="1"
+                                        placeholder="What's on your mind?" aria-label="Post text" maxlength="8000"></textarea>
+                                    <div class="quick-tools">
+                                        <label class="media-picker" title="Add a photo or video">
+                                            <input type="file" id="post-media" name="media" aria-label="Add a photo or video"
+                                                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,.mov" />
+                                            <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#photo"/></svg>
+                                        </label>
+                                        <button type="button" id="place-toggle" title="Add a place" aria-label="Add a place" aria-expanded="false" aria-controls="quick-location">
+                                            <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#place"/></svg>
+                                        </button>
+                                        <button class="share-post" type="submit"><span>Post</span></button>
+                                    </div>
+                                </div>
+                                <div class="quick-extra">
+                                    <div class="composer-preview" hidden>
+                                        <img alt="Selected photo" hidden />
+                                        <video controls playsinline preload="metadata" hidden></video>
+                                        <span class="preview-fallback" hidden></span>
+                                        <div class="quick-preview-tools">
+                                            <button type="button" id="change-media">Change</button>
+                                            <button type="button" id="remove-media" aria-label="Remove attachment">
+                                                <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#close"/></svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="quick-location" hidden>
+                                        <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#place"/></svg>
+                                        <input type="text" name="place" aria-label="Place" placeholder="Add a place" maxlength="100" autocomplete="off"/>
+                                        <button type="button" aria-label="Remove place"><svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#close"/></svg></button>
+                                    </div>
+                                    <div class="quick-meta">
+                                        <span id="caption-count"></span>
+                                        <span class="key-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to post</span>
+                                    </div>
+                                    <p class="composer-error" role="alert"></p>
+                                </div>
+                            </div>
+                        </form>
+                        <section class="post-list" aria-label="Latest posts">
+                            <% for (const post of posts) { %><%- include('fragments/post', {post}) %><% } %>
+                            <% if (!posts.length) { %>
+                                <div class="stream-empty">
+                                    <h3>Nothing here yet</h3>
+                                    <a href="/posts">Share the first post</a>
+                                </div>
+                            <% } %>
+                        </section>
+                    </div>
+                    <section id="gallery" aria-label="Photos and videos" hidden>
+                        <div class="stream-empty" hidden>
+                            <h3>No photos or videos yet</h3>
+                            <a href="/posts">Share a photo or video</a>
+                        </div>
+                    </section>
+                </main>
+
+                <aside class="home-side" aria-label="Your profile and connections">
+                    <section class="member-pass">
+                        <a class="pass-name" href="/profile">
+                            <strong><%= currentUser.username %></strong>
+                            <span>View profile <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#arrow"/></svg></span>
+                        </a>
+                        <div class="pass-numbers">
+                            <a href="/profile"><b><%= postCount %></b><%= postCount === 1 ? 'Post' : 'Posts' %></a>
+                            <a href="/friends"><b><%= friendCount %></b><%= friendCount === 1 ? 'Friend' : 'Friends' %></a>
+                            <a href="/notifications"><b><%= unreadCount %></b>Unread</a>
+                        </div>
+                    </section>
+                    <form class="friend-search" role="search" method="get" action="/feed">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" name="q" aria-label="Find people" placeholder="Find people" required>
+                        <button type="submit" aria-label="Search"><i class="fas fa-arrow-right"></i></button>
+                    </form>
+                    <section class="contacts" id="home-chats" hidden>
+                        <header><h2>Quick chat</h2><a href="/dm">Messages <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#arrow"/></svg></a></header>
+                        <ul></ul>
+                    </section>
+                    <% const suggestions = suggestedUsers.filter(({user}) => user.email !== 'maas@expressify.com'); %>
+                    <% if (suggestions.length) { %>
+                        <section class="contacts">
+                            <header><h2>People to meet</h2><a href="/friends">See all <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#arrow"/></svg></a></header>
+                            <ul>
+                                <% for (const {user} of suggestions) { %>
+                                    <li>
+                                        <a href="/profile?id=<%= user.id %>">
+                                            <% if (avatar(user.profilePicture) === '/assets/avatar.svg') { %>
+                                                <span class="person-letter tone-<%= user.id % 3 %>" aria-hidden="true"><%= Array.from(user.username)[0]?.toUpperCase() %></span>
+                                            <% } else { %><img alt="" src="<%= avatar(user.profilePicture) %>" loading="lazy"/><% } %>
+                                            <strong><%= user.username %></strong>
+                                        </a>
+                                        <button type="button" class="invite-person" data-id="<%= user.id %>" aria-label="Add <%= user.username %>">
+                                            <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#plus"/></svg>
+                                        </button>
+                                    </li>
+                                <% } %>
+                            </ul>
+                        </section>
+                    <% } %>
+                </aside>
+            </div>
+        </div>
+    </div>
+    <%- include('fragments/post-dialog') %>
+    <script src="/js/app.js"></script>
+    <script src="/js/composer.js"></script>
+    <script src="/js/home.js" defer></script>
+</body>
+</html>

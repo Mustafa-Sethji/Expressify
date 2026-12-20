@@ -1,0 +1,38 @@
+<%- include('header', {title: 'Post details', current: 'posts', back: true}) %>
+<div class="inspection">
+    <article class="panel post">
+        <a class="author" href="/admin/users/<%= post.userId %>">
+            <%- include('avatar', {user: post.user}) %>
+            <span class="summary">
+                <strong><%= post.username %></strong>
+                <small><%= formatDate(post.createdAt, 'MMM dd, yyyy HH:mm') %></small>
+            </span>
+            <svg class="chevron" aria-hidden="true"><use href="/assets/ui.svg#next"/></svg>
+        </a>
+        <% if (post.place) { %><p class="place"><svg aria-hidden="true"><use href="/assets/ui.svg#place"/></svg><%= post.place %></p><% } %>
+        <% if (post.content) { %><p class="caption"><%= post.content %></p><% } %>
+        <%- include('../fragments/media', {post}) %>
+        <small><%= post.likeCount %> <%= post.likeCount === 1 ? 'like' : 'likes' %> · <%= post.commentCount %> <%= post.commentCount === 1 ? 'comment' : 'comments' %></small>
+    </article>
+    <aside class="panel moderation">
+        <h2>Pending reports</h2>
+        <% if (reasons.length) { %>
+            <ul>
+                <% for (const reason of reasons) { %><li><span><%= reason._id || 'Other' %></span><b><%= reason.count %></b></li><% } %>
+            </ul>
+            <form action="/admin/posts/review" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="id" value="<%= post.id %>">
+                <input type="hidden" name="through" value="<%= Math.max(...reasons.map(r => r.latest)) %>">
+                <button type="submit" class="btn primary">Mark as reviewed</button>
+            </form>
+        <% } else { %><p>No pending reports.</p><% } %>
+        <div class="post-tools">
+            <%- include('action', {path: 'posts/feature', id: post.id, label: post.featured ? 'Unfeature post' : 'Feature post'}) %>
+            <% if (post.reportCount > 5) { %>
+                <%- include('action', {path: 'posts/delete', id: post.id, label: 'Delete post', warning: 'This permanently removes the post and its comments.'}) %>
+            <% } %>
+        </div>
+    </aside>
+</div>
+<%- include('footer') %>

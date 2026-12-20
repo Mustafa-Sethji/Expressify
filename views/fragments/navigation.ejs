@@ -1,0 +1,30 @@
+<% const links = [
+    ['home','home','Home'], ['feed','feed','Feed'], ['dm','messages','Messages'],
+    ['friends','friends','Friends'], ['notifications','bell','Notifications'],
+    ['profile','profile','My profile'], ['posts','write','Create post','compose'],
+    ['settings','settings','Settings','preferences']
+]; %>
+<nav class="navbar" aria-label="Account">
+    <a class="wordmark" href="/home">Expressify</a>
+    <a class="mobile-alerts" href="/notifications" aria-label="Notifications<%= unreadCount ? ', ' + unreadCount + ' unread' : '' %>">
+        <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#bell"/></svg>
+        <% if (unreadCount) { %><span></span><% } %>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links"><i class="fas fa-bars"></i></button>
+    <div class="nav-links" id="nav-links">
+        <% for (const [route,icon,title,extra] of links) { %>
+            <a href="/<%= route %>" class="nav-item<%= extra ? ' ' + extra : '' %><%= page === route ? ' active' : '' %>" <%- page === route ? 'aria-current="page"' : '' %>>
+                <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#<%= icon %>"/></svg><%= title %>
+                <% if (route === 'notifications' && unreadCount) { %>
+                    <span class="notification-badge" aria-label="<%= unreadCount %> unread"><%= unreadCount > 99 ? '99+' : unreadCount %></span>
+                <% } %>
+            </a>
+        <% } %>
+        <form method="post" class="logout-form" action="/logout">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button type="submit" class="nav-item nav-logout-btn">
+                <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#leave"/></svg>Log out
+            </button>
+        </form>
+    </div>
+</nav>

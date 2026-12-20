@@ -1,0 +1,9 @@
+<% if (post.filePath) { %>
+    <div class="post-media">
+        <% if (post.fileType?.startsWith('video/')) { %>
+            <video controls preload="metadata" class="post-image" src="<%= post.filePath %>"></video>
+        <% } else { %>
+            <img alt="Post image" class="post-image" loading="lazy" src="<%= post.filePath %>" />
+        <% } %>
+    </div>
+<% } %>

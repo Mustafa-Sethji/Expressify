@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expressify - Login/Register</title>
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/public.css" />
+</head>
+<body>
+    <main class="auth-split">
+        <div class="auth-scene">
+            <a href="/" class="wordmark">Expressify</a>
+            <h1>Your world,<br /><em>your way.</em></h1>
+        </div>
+        <div class="auth-split-panel">
+            <div class="auth-box" id="auth-box">
+                <header class="auth-header">
+                    <h2 id="auth-title">Welcome back</h2>
+                    <p id="auth-subtitle">Log in to see what’s new.</p>
+                </header>
+                <% if (error) { %><div class="auth-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Invalid login. Please try again.</span>
+                </div><% } %>
+                <% if (banned) { %><div class="auth-error"
+                    style="background: rgba(255, 165, 0, 0.15); border-color: orange;">
+                    <i class="fas fa-ban" style="color: orange;"></i>
+                    <span style="color: orange;">User is temporarily banned. Please contact support.</span>
+                </div><% } %>
+                <% if (adminError) { %><div class="auth-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Invalid admin email or password.</span>
+                </div><% } %>
+                <% if (errorMessage) { %><div class="auth-error"><%= errorMessage %></div><% } %>
+                <% if (message) { %><div class="auth-success"><%= message %></div><% } %>
+
+                <form method="post"  class="auth-form" id="auth-form" action="/auth/login">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i></label>
+                        <input type="email" id="email" aria-label="Email address" name="username" required placeholder="Email address" />
+                    </div>
+                    <div class="form-group password-field-wrap">
+                        <label for="password"><i class="fas fa-lock"></i></label>
+                        <input type="password" id="password" aria-label="Password" name="password" required placeholder="Password"
+                            autocomplete="current-password" />
+                        <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="auth-submit auth-submit-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Log in</span>
+                    </button>
+                </form>
+
+                <div id="register-fields" style="display:none;">
+                    <form method="post"  class="auth-form" id="register-form" action="/auth/register">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <div class="form-group">
+                            <label for="reg_username"><i class="fas fa-user"></i></label>
+                            <input type="text" id="reg_username" aria-label="Username" name="username" required placeholder="Username" />
+                        </div>
+                        <div class="form-group">
+                            <label for="reg_email"><i class="fas fa-envelope"></i></label>
+                            <input type="email" id="reg_email" aria-label="Email address" name="email" required placeholder="Email" />
+                        </div>
+                        <div class="form-group password-field-wrap">
+                            <label for="reg_password"><i class="fas fa-lock"></i></label>
+                            <input type="password" id="reg_password" aria-label="Password" name="password" required placeholder="Password"
+                                autocomplete="new-password" minlength="9" data-password-strength="true" />
+                            <button type="button" class="password-toggle-btn" aria-label="Show password"
+                                aria-pressed="false">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength-block" id="reg_password_meter" aria-live="polite">
+                            <div class="password-strength-track">
+                                <span class="password-strength-fill" id="reg_password_strength_fill"></span>
+                            </div>
+                            <span class="password-strength-text" id="reg_password_strength_text">Password strength</span>
+                        </div>
+                        <ul class="password-rules" id="reg_password_rules">
+                            <li data-rule="len"><i class="fas fa-circle"></i> 9+ characters</li>
+                            <li data-rule="upper"><i class="fas fa-circle"></i> Uppercase letter</li>
+                            <li data-rule="lower"><i class="fas fa-circle"></i> Lowercase letter</li>
+                            <li data-rule="num"><i class="fas fa-circle"></i> Number</li>
+                            <li data-rule="special"><i class="fas fa-circle"></i> Special character</li>
+                        </ul>
+                        <button type="submit" class="auth-submit auth-submit-primary">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Create account</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div id="admin-fields" style="display:none;">
+                    <form method="post"  class="auth-form" action="/admin/login">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <div class="form-group">
+                            <label for="admin_email"><i class="fas fa-envelope"></i></label>
+                            <input type="email" id="admin_email" aria-label="Admin email" name="email" required placeholder="Admin Email" />
+                        </div>
+                        <div class="form-group password-field-wrap">
+                            <label for="admin_password"><i class="fas fa-lock"></i></label>
+                            <input type="password" id="admin_password" aria-label="Password" name="password" required placeholder="Password"
+                                autocomplete="current-password" />
+                            <button type="button" class="password-toggle-btn" aria-label="Show password"
+                                aria-pressed="false">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <button type="submit" class="auth-submit auth-submit-primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Admin login</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="auth-switch">
+                    <p id="switch-text">Don't have an account?</p>
+                    <button type="button" onclick="toggleAuth('register')" class="switch-btn" id="switch-btn">Sign up</button>
+                    <button type="button" onclick="toggleAuth('admin')" class="auth-submit auth-switch-admin" id="switch-admin-btn">
+                        <i class="fas fa-user-shield"></i>
+                        <span id="switch-admin-text">Admin login</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const modes = {
+            login: ["Welcome back", "Log in to see what’s new.", "Don’t have an account?", "Sign up"],
+            register: ["Join Expressify", "Create an account to start sharing.", "Already a member?", "Log in"],
+            admin: ["Admin login", "Sign in to manage Expressify.", "Here for your feed?", "User login"]
+        };
+        let currentMode = "";
+        function toggleAuth(target) {
+            currentMode = currentMode === target || currentMode === 'admin' ? 'login' : target;
+            const [title, subtitle, prompt, link] = modes[currentMode];
+            document.getElementById('auth-title').textContent = title;
+            document.getElementById('auth-subtitle').textContent = subtitle;
+            document.getElementById('switch-text').textContent = prompt;
+            document.getElementById('switch-btn').textContent = link;
+            document.getElementById('switch-admin-btn').hidden = currentMode === 'admin';
+            for (const [mode, id] of Object.entries({login:'auth-form',register:'register-fields',admin:'admin-fields'})) {
+                document.getElementById(id).style.display = mode === currentMode ? 'block' : 'none';
+            }
+        }
+        const initialMode = '<%= mode %>';
+        toggleAuth(initialMode);
+    </script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

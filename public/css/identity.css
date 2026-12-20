@@ -1,0 +1,57 @@
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../assets/fonts/dm.woff2") format("woff2");
+}
+@font-face {
+  font-family: Caveat;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/caveat.woff2") format("woff2");
+}
+:root {
+  --blue: #153fe6;
+  --acid: #deff48;
+  --paper: #f9f8f2;
+  --ink: #10162b;
+  --sans: "DM Sans", system-ui, sans-serif;
+  --hand: Caveat, cursive;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  color: white;
+  text-decoration: none;
+  gap: 0.25em;
+  font: 900 29px/1 var(--sans);
+  letter-spacing: -0.066em;
+}
+.wordmark::before {
+  content: "";
+  width: 1.29em;
+  height: 1.29em;
+  background: url("../assets/mark.svg") center/contain no-repeat;
+  transition: transform 0.35s;
+}
+.wordmark:hover::before {
+  transform: rotate(90deg);
+}
+::selection {
+  color: var(--ink);
+  background: var(--acid);
+}
+:focus-visible {
+  outline: 3px solid #ff8247;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

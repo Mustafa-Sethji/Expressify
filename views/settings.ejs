@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings - Expressify</title>
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/community.css" />
+    <link rel="stylesheet" href="/css/settings.css" />
+</head>
+
+<body data-theme="<%= currentTheme %>" class="<%= currentTheme + '-theme' %>">
+    <div class="container">
+        <%- include('fragments/navigation', {page: 'settings'}) %>
+        <main class="content preferences-page">
+            <div class="preferences-wrap">
+                <h1>Settings<svg viewBox="0 0 54 44" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 17h12m13 0h12M6 34h23m13 0h7"/><circle cx="24" cy="17" r="6"/><circle cx="35" cy="34" r="6"/>
+                </svg></h1>
+
+                <div id="preferences">
+                    <div class="account-side">
+                        <form action="/settings/profile-picture" method="post" enctype="multipart/form-data" class="avatar-editor">
+                            <input type="hidden" name="_csrf" value="<%= csrf %>">
+                            <div class="portrait-frame">
+                                <svg viewBox="0 0 236 166" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+                                    <path d="M33 109C-9 83 119 5 199 45c41 20-16 80-70 82-68 3-107-13-96-37" stroke-width="2.7" transform="rotate(-16 118 83)"/>
+                                    <path d="M33 43q10 0 11-16 3 14 14 15-11 3-11 16-4-13-14-15Z" fill="currentColor"/>
+                                    <path d="M25 61q6-1 6-7 1 6 8 6-7 2-7 9-1-7-7-8Z" fill="currentColor"/>
+                                    <path d="M188 93l11 4m-10-16 16-2m-19-9 7-5" stroke-width="3.8"/>
+                                    <circle cx="54" cy="130" r="6" stroke-width="2.5" fill="var(--acid)"/>
+                                </svg>
+                                <img id="portrait" src="<%= avatar(currentUser.profilePicture) %>" alt="Current profile photo" width="112" height="112">
+                                <label class="portrait-change" title="Change profile photo">
+                                    <input id="portrait-file" type="file" name="profile_picture" accept="image/jpeg,image/gif,image/png,image/webp" aria-label="Change profile photo" required>
+                                    <i class="fas fa-camera" aria-hidden="true"></i>
+                                </label>
+                            </div>
+                            <strong><%= currentUser.username %></strong>
+                            <div class="portrait-actions" hidden>
+                                <button type="reset">Cancel</button>
+                                <button type="submit">Save photo</button>
+                            </div>
+                            <p class="portrait-error" role="alert"></p>
+                        </form>
+                        <div class="preference-tabs" role="tablist" aria-label="Settings sections">
+                            <% for (const [id, icon, title] of [['profile','user','Profile'],['password','lock','Password'],['appearance','palette','Appearance']]) { %>
+                                <button type="button" id="tab-<%= id %>" role="tab" data-panel="<%= id %>" aria-selected="<%= id === 'profile' %>" aria-controls="panel-<%= id %>">
+                                    <i class="fas fa-<%= icon %>" aria-hidden="true"></i><%= title %>
+                                </button>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="preference-fields">
+                        <% if (message) { %><p class="save-feedback" role="status"><%= message %></p><% } %>
+                        <% if (errorMessage) { %><p class="save-feedback" role="alert"><%= errorMessage %></p><% } %>
+                        <section role="tabpanel" id="panel-profile" aria-labelledby="tab-profile">
+                            <h2>Edit profile</h2>
+                            <form method="post" action="/settings/account">
+                                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                                <div class="pref-field">
+                                    <label for="member-name">Username</label>
+                                    <input id="member-name" type="text" name="username" autocomplete="username" required maxlength="50" value="<%= currentUser.username %>" />
+                                </div>
+                                <div class="pref-field">
+                                    <label for="member-email">Email <span>Hidden on profile</span></label>
+                                    <input id="member-email" type="email" name="email" autocomplete="email" required maxlength="100" value="<%= currentUser.email %>" />
+                                </div>
+                                <div class="pref-field">
+                                    <label for="member-bio">Bio</label>
+                                    <textarea id="member-bio" rows="3" name="bio" placeholder="A little about you…"><%= currentUser.bio || '' %></textarea>
+                                </div>
+                                <button type="submit" class="pref-save">Save changes</button>
+                            </form>
+                        </section>
+
+                        <section role="tabpanel" id="panel-password" aria-labelledby="tab-password" hidden>
+                            <h2>Change password</h2>
+                            <form method="post" action="/settings/password">
+                                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                                <% for (const [key, label] of [['current','Current password'],['new','New password'],['confirm','Confirm new password']]) { %>
+                                    <div class="pref-field">
+                                        <label for="settings_<%= key %>_password"><%= label %></label>
+                                        <div class="password-field-wrap">
+                                            <input type="password" id="settings_<%= key %>_password" name="<%= key %>_password" required autocomplete="<%= key === 'current' ? 'current-password' : 'new-password' %>" <%= key === 'current' ? '' : 'minlength=9' %> />
+                                            <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
+                                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                        <% if (key === 'new') { %>
+                                            <div class="password-strength-block" aria-live="polite">
+                                                <div class="password-strength-track"><span class="password-strength-fill" id="settings_password_strength_fill"></span></div>
+                                                <span class="password-strength-text" id="settings_password_strength_text">Password strength</span>
+                                            </div>
+                                            <ul class="password-rules" id="settings_password_rules">
+                                                <% for (const [rule, info] of [['len','9+ characters'],['upper','Uppercase'],['lower','Lowercase'],['num','Number'],['special','Special character']]) { %>
+                                                    <li data-rule="<%= rule %>"><i class="fas fa-circle" aria-hidden="true"></i> <%= info %></li>
+                                                <% } %>
+                                            </ul>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                                <button type="submit" class="pref-save">Update password</button>
+                            </form>
+                        </section>
+
+                        <section role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" hidden>
+                            <h2>Appearance</h2>
+                            <form method="post" action="/settings/theme">
+                                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                                <fieldset>
+                                    <legend>Choose a theme</legend>
+                                    <div class="pref-themes">
+                                        <% for (const name of ['light', 'dark', 'unite']) { %>
+                                            <label class="theme-tile" data-color="<%= name %>">
+                                                <input type="radio" name="theme" value="<%= name %>" <%= currentTheme === name ? 'checked' : '' %>>
+                                                <span class="theme-sample" aria-hidden="true"><span></span></span>
+                                                <span><%= name[0].toUpperCase() + name.slice(1) %><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+                                            </label>
+                                        <% } %>
+                                    </div>
+                                </fieldset>
+                                <small role="status" data-theme-status></small>
+    <script defer src="/js/theme.js"></script>
+                            </form>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/js/app.js"></script>
+    <script src="/js/settings.js"></script>
+</body>
+</html>

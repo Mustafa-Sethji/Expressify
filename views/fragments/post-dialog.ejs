@@ -1,0 +1,34 @@
+<dialog id="post-dialog" aria-labelledby="post-question">
+    <form>
+        <h2 id="post-question"></h2>
+        <p class="delete-explanation">This will permanently remove the post and its comments.</p>
+        <label class="report-field" for="report-reason">Why are you reporting this post?
+            <select id="report-reason" name="reason" required>
+                <option value="">Choose a reason</option>
+            </select>
+        </label>
+        <p role="alert"></p>
+        <div>
+            <button type="button" class="dismiss">Cancel</button>
+            <button type="submit" class="proceed"></button>
+        </div>
+    </form>
+</dialog>
+<script src="/js/post-actions.js" defer></script>
+<dialog id="media-viewer" aria-label="Post media">
+    <div class="viewer-stage"></div>
+    <button type="button" class="viewer-close" aria-label="Close viewer" autofocus>
+        <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#close"/></svg>
+    </button>
+    <button type="button" class="viewer-prev" aria-label="Previous item">
+        <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#back"/></svg>
+    </button>
+    <button type="button" class="viewer-next" aria-label="Next item">
+        <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#next"/></svg>
+    </button>
+    <div class="viewer-info">
+        <span aria-live="polite"></span>
+        <button type="button">View post <svg class="ui-icon" aria-hidden="true"><use href="/assets/ui.svg#arrow"/></svg></button>
+    </div>
+</dialog>
+<script src="/js/viewer.js" defer></script>

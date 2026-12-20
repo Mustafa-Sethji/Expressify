@@ -1,0 +1,20 @@
+<div class="panel">
+    <% if (!users.length) { %><p class="empty"><%= empty %></p><% } %>
+    <% for (const user of users) { %>
+        <a class="row user-row" href="/admin/users/<%= user.id %>">
+            <%- include('avatar', {user}) %>
+            <span class="summary">
+                <strong><%= user.username %></strong>
+                <small><%= compact ? 'Joined ' + formatDate(user.createdAt, 'MMM dd, yyyy') : user.email %></small>
+            </span>
+            <% if (!compact) { %>
+                <small class="joined"><%= formatDate(user.createdAt, 'MMM dd, yyyy') %></small>
+                <small class="number"><%= postCounts[user.id] || 0 %> <%= postCounts[user.id] === 1 ? 'post' : 'posts' %></small>
+            <% } %>
+            <% if (!compact || user.status === 'banned') { %>
+                <span class="status <%= user.status === 'banned' ? 'banned' : '' %>"><%= user.status === 'banned' ? 'Banned' : 'Active' %></span>
+            <% } %>
+            <svg class="chevron" aria-hidden="true"><use href="/assets/ui.svg#next"/></svg>
+        </a>
+    <% } %>
+</div>

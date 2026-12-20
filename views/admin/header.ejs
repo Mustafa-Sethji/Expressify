@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="<%= adminTheme %>">
+<%- include('head', {title}) %>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-bar">
+    <div class="wrap bar-inner">
+        <a class="brand" href="/admin/dashboard"><span class="wordmark">Expressify</span><span>Admin</span></a>
+        <nav aria-label="Admin">
+            <% for (const [path, label] of [['dashboard', 'Dashboard'], ['users', 'Users'], ['posts', 'Posts'], ['settings', 'Settings']]) { %>
+                <a href="/admin/<%= path %>" <%- path === current ? 'aria-current="page"' : '' %>><%= label %></a>
+            <% } %>
+        </nav>
+        <div class="site-actions">
+            <a href="/" aria-label="View site" title="View site"><span>View site</span><svg aria-hidden="true"><use href="/assets/ui.svg#arrow"/></svg></a>
+            <form action="/admin/logout" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button type="submit" aria-label="Log out" title="Log out"><svg aria-hidden="true"><use href="/assets/ui.svg#leave"/></svg></button>
+            </form>
+        </div>
+    </div>
+</header>
+<main class="wrap" id="main">
+    <% if (typeof back !== 'undefined') { %>
+        <a class="back" href="/admin/<%= current %>"><svg aria-hidden="true"><use href="/assets/ui.svg#back"/></svg>All <%= current %></a>
+    <% } %>
+    <h1><%= title %><% if (current === 'dashboard') { %>
+        <svg class="rays" viewBox="0 0 48 42" aria-hidden="true"><path d="M6 20L11 4m6 20L35 7M21 34l22-5"/></svg>
+    <% } %></h1>
+    <% if (typeof notice !== 'undefined' && notice) { %><p role="status" class="notice"><%= notice %></p><% } %>

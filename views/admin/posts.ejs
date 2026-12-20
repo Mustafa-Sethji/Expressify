@@ -1,0 +1,8 @@
+<%- include('header', {title: 'Posts', current: 'posts'}) %>
+<%- include('filters', {
+    section: 'posts', placeholder: 'Search caption, place or author',
+    options: {all: 'All posts', reported: 'Pending reports', featured: 'Featured'}
+}) %>
+<%- include('post-list', {empty: !q && filter === 'reported' ? 'No reports to review.' : q || filter !== 'all' ? 'No posts match these filters.' : 'No posts yet.'}) %>
+<%- include('pages') %>
+<%- include('footer') %>

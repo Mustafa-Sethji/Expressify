@@ -1,0 +1,8 @@
+<% if (pager.pages > 1) { %>
+    <% const url = (page) => '?' + new URLSearchParams({page, ...(typeof q === 'string' && q ? {q} : {}), ...(typeof filter === 'string' ? {filter} : {})}); %>
+    <nav class="pages" aria-label="Pagination">
+        <% if (pager.page > 1) { %><a href="<%= url(pager.page - 1) %>">Previous</a><% } %>
+        <span>Page <%= pager.page %> of <%= pager.pages %></span>
+        <% if (pager.page < pager.pages) { %><a href="<%= url(pager.page + 1) %>">Next</a><% } %>
+    </nav>
+<% } %>

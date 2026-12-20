@@ -1,0 +1,35 @@
+<%- include('header', {title: 'Settings', current: 'settings'}) %>
+<% if (feedback) { %>
+  <p class="notice <%= feedback.error ? 'problem' : '' %>" role="<%= feedback.error ? 'alert' : 'status' %>"><%= feedback.message %></p>
+<% } %>
+<div class="preferences">
+  <form class="panel preference" action="/admin/settings/theme" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Appearance</h2>
+    <p>Your selection saves automatically.</p>
+    <div class="themes" role="radiogroup" aria-label="Admin theme">
+      <% for (const theme of ['light', 'dark']) { %>
+        <label>
+          <span class="sample <%= theme %>" aria-hidden="true"><i></i><i></i><i></i></span>
+          <input type="radio" name="theme" value="<%= theme %>" <%= theme === adminTheme ? 'checked' : '' %>>
+          <%= theme === 'dark' ? 'Dark' : 'Light' %>
+        </label>
+      <% } %>
+    </div>
+    <small role="status" data-theme-status></small>
+    <script defer src="/js/theme.js"></script>
+  </form>
+  <form class="panel preference" action="/admin/settings/password" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="username" autocomplete="username" value="<%= adminEmail %>">
+    <h2>Change password</h2>
+    <p>Signed in as <strong><%= adminEmail %></strong></p>
+    <label>Current password<input type="password" name="current" autocomplete="current-password" required></label>
+    <label>New password<input type="password" name="replacement" minlength="9" autocomplete="new-password" aria-describedby="rules" required></label>
+    <small id="rules">Use at least 9 characters with uppercase, lowercase, a number and a special character. Maximum 72 bytes.</small>
+    <label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" required></label>
+    <small>This signs you out of other admin sessions.</small>
+    <button class="btn primary">Update password</button>
+  </form>
+</div>
+<%- include('footer') %>

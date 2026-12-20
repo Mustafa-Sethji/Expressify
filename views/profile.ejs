@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= profileUser.username + ' - Expressify' %></title>
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <link rel="stylesheet" href="/assets/icons/css/all.min.css" />
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/community.css" />
+    <link rel="stylesheet" href="/css/stream.css" />
+</head>
+
+<body data-theme="<%= currentTheme %>" class="<%= currentTheme + '-theme' %>">
+    <div class="container">
+        <%- include('fragments/navigation', {page: 'profile'}) %>
+        <main class="content stream-page">
+            <% const mine = currentUser.id === profileUser.id; %>
+            <div class="stream-wrap">
+                <header class="member-summary">
+                    <div class="member-portrait">
+                        <img alt="" width="104" height="104" src="<%= avatar(profileUser.profilePicture) %>" />
+                        <svg viewBox="0 0 44 45" aria-hidden="true" fill="currentColor">
+                            <path d="M19 2C18 15 17 17 4 20c12 2 15 4 17 17 1-13 3-15 16-18C24 17 22 15 19 2Z"/>
+                            <path d="M36 27q-1 7-7 9 8 1 8 8 1-8 7-9-7-1-8-8Z"/>
+                        </svg>
+                    </div>
+                    <div class="member-name">
+                        <h1><%= profileUser.username %></h1>
+                        <div class="member-counts">
+                            <span><b><%= posts.length %></b> <%= posts.length === 1 ? 'post' : 'posts' %></span>
+                            <span><b><%= friendCount %></b> <%= friendCount === 1 ? 'friend' : 'friends' %></span>
+                        </div>
+                    </div>
+                    <% if (mine) { %>
+                        <a class="edit-member" href="/settings"><i class="fas fa-pencil" aria-hidden="true"></i>Edit profile</a>
+                    <% } %>
+                    <% if (profileUser.bio) { %><p class="member-bio"><%= profileUser.bio %></p><% } %>
+                </header>
+                <section aria-label="Profile posts">
+                    <h2 class="member-posts-title"><%= mine ? 'My posts' : 'Posts' %></h2>
+                    <div class="post-list">
+                        <% for (const post of posts) { %><%- include('fragments/post', {post}) %><% } %>
+                        <% if (!posts.length) { %>
+                            <div class="stream-empty">
+                                <h3>No posts yet</h3>
+                                <% if (mine) { %><a href="/posts">Create your first post</a><% } %>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <%- include('fragments/post-dialog') %>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>

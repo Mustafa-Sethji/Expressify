@@ -1,0 +1,5 @@
+<% if (avatar(user.profilePicture) === '/assets/avatar.svg') { %>
+    <span class="avatar tone-<%= user.id % 4 %>" aria-hidden="true"><%= Array.from(user.username)[0]?.toUpperCase() %></span>
+<% } else { %>
+    <img class="avatar" src="<%= avatar(user.profilePicture) %>" loading="lazy" alt="">
+<% } %>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="csrf-token" content="<%= csrf %>">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0047cb" />
+    <title>Expressify — Your world, your way</title>
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="preload" as="image" href="/assets/skyline.webp" />
+    <link rel="stylesheet" href="/css/identity.css" />
+    <link rel="stylesheet" href="/css/public.css" />
+</head>
+<body>
+<main>
+    <section id="home" class="sky" aria-labelledby="headline">
+        <header class="topbar">
+            <a class="wordmark" href="#home">Expressify</a>
+            <nav aria-label="Main menu">
+                <a href="#home" aria-current="page">Home</a>
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+            </nav>
+            <div class="accounts">
+                <a href="/auth">Log in</a>
+                <a class="pill small" href="/auth?register=true">Sign up <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
+        <div class="intro">
+            <h1 id="headline">Your world,<br />
+                <em>your way.<svg viewBox="0 0 405 26" aria-hidden="true"><path d="M4 22Q128 -2 394 6 Q296 6 127 20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></em>
+                <svg class="twinkle" viewBox="0 0 60 70" fill="none" stroke="white" stroke-width="3.4" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M26 6Q25 29 5 31Q24 33 26 57Q30 34 48 32Q29 29 26 6Z" />
+                    <path d="M48 44q-1 10-9 11 8 1 9 11 1-10 9-11-8-1-9-11Z" />
+                </svg>
+            </h1>
+            <p>Share your moments, find your people, and<br class="desktop-break" /> keep the conversation going.</p>
+            <a class="pill action" href="/auth?register=true">Get started
+                <svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+            </a>
+        </div>
+        <a class="down" href="#features" aria-label="View features"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7" /></svg></a>
+    </section>
+    <section id="features" class="features">
+        <h2>Life in the<br /><em>group chat.</em></h2>
+        <div class="feature-list">
+            <details open>
+                <summary>Share a moment</summary>
+                <p>Share a photo, a video, or a few words. Add a place if you like.</p>
+            </details>
+            <details>
+                <summary>Find your people</summary>
+                <p>Browse posts in the Feed, search for friends, and send a friend request right from their profile card.</p>
+            </details>
+            <details>
+                <summary>Talk one-on-one</summary>
+                <p>Message a friend in real time, or ask MAAS, the built-in AI assistant, for a second opinion.</p>
+            </details>
+        </div>
+    </section>
+    <section id="about" class="about" aria-label="About Expressify">
+        <% if (locals.localCreator) { %>
+            <%- include('creator.local.ejs') %>
+        <% } else { %>
+        <div class="creator">
+            <div class="creator-photo">
+                <img src="<%= creatorImage %>" width="400" height="400" alt="" />
+            </div>
+            <div class="creator-copy">
+                <h2><em>About</em>Expressify</h2>
+                <p>Share a moment, find your friends and keep the conversation going.</p>
+                <a class="pill action" href="/auth?register=true">Join Expressify ↗</a>
+            </div>
+        </div>
+        <% } %>
+    </section>
+</main>
+<footer><a class="wordmark" href="#home">Expressify</a><a href="#home">Back to top ↑</a></footer>
+</body>
+</html>
