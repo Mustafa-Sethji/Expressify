@@ -55,3 +55,27 @@
     transition: none !important;
   }
 }
+
+/* Password controls shared by member and admin settings. */
+.password-field-wrap:has(.left-eye) { position: relative; }
+.password-toggle-btn.left-eye {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: auto;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary, var(--muted));
+  cursor: pointer;
+}
+.left-eye svg { width: 20px; height: 20px; }
+.left-eye[aria-pressed="false"] .eye-slash { display: none; }
+.left-eye:is(:hover, [aria-pressed="true"]) { color: var(--accent-color, var(--blue)); }
+.left-eye:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }

@@ -24,12 +24,23 @@
     <input type="hidden" name="username" autocomplete="username" value="<%= adminEmail %>">
     <h2>Change password</h2>
     <p>Signed in as <strong><%= adminEmail %></strong></p>
-    <label>Current password<input type="password" name="current" autocomplete="current-password" required></label>
-    <label>New password<input type="password" name="replacement" minlength="9" autocomplete="new-password" aria-describedby="rules" required></label>
-    <small id="rules">Use at least 9 characters with uppercase, lowercase, a number and a special character. Maximum 72 bytes.</small>
-    <label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" required></label>
+    <% for (const [name, label] of [['current', 'Current password'], ['replacement', 'New password'], ['confirmation', 'Confirm new password']]) { %>
+      <div>
+        <label for="admin-<%= name %>"><%= label %></label>
+        <div class="password-field-wrap">
+          <input id="admin-<%= name %>" type="password" name="<%= name %>" required
+                 autocomplete="<%= name === 'current' ? 'current-password' : 'new-password' %>"
+                 <%= name === 'current' ? '' : 'minlength=9' %> <%- name === 'replacement' ? 'aria-describedby="rules"' : '' %>>
+          <%- include('../fragments/password-eye', { inputId: 'admin-' + name, field: name === 'confirmation' ? 'password confirmation' : label.toLowerCase() }) %>
+        </div>
+      </div>
+      <% if (name === 'replacement') { %>
+        <small id="rules">Use at least 9 characters with uppercase, lowercase, a number and a special character. Maximum 72 bytes.</small>
+      <% } %>
+    <% } %>
     <small>This signs you out of other admin sessions.</small>
     <button class="btn primary">Update password</button>
   </form>
 </div>
+<script src="/js/password-toggle.js"></script>
 <%- include('footer') %>

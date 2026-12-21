@@ -359,15 +359,15 @@ dialog { background: var(--surface); }
 .preference { min-width: 0; padding: clamp(20px, 3vw, 34px); display: grid; gap: 18px; }
 .preference p { color: var(--muted); overflow-wrap: anywhere; margin-top: -10px; }
 .preference label { font-weight: 700; font-size: 15px; }
-.preference input[type="password"] {
+.preference .password-field-wrap { margin-top: 7px; }
+.preference .password-field-wrap input {
   display: block;
   width: 100%;
   min-height: 46px;
-  margin-top: 7px;
   border: 1px solid var(--line);
   background: var(--page);
   border-radius: 12px;
-  padding: 8px 14px;
+  padding: 8px 14px 8px 48px;
 }
 .preference small { margin-top: -10px; }
 .preference .btn { justify-self: start; border-radius: 13px; }

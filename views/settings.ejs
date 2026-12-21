@@ -88,9 +88,7 @@
                                         <label for="settings_<%= key %>_password"><%= label %></label>
                                         <div class="password-field-wrap">
                                             <input type="password" id="settings_<%= key %>_password" name="<%= key %>_password" required autocomplete="<%= key === 'current' ? 'current-password' : 'new-password' %>" <%= key === 'current' ? '' : 'minlength=9' %> />
-                                            <button type="button" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
-                                                <i class="fas fa-eye" aria-hidden="true"></i>
-                                            </button>
+                                            <%- include('fragments/password-eye', { inputId: 'settings_' + key + '_password', field: key === 'confirm' ? 'password confirmation' : label.toLowerCase() }) %>
                                         </div>
                                         <% if (key === 'new') { %>
                                             <div class="password-strength-block" aria-live="polite">
@@ -134,6 +132,7 @@
             </div>
         </main>
     </div>
+    <script src="/js/password-toggle.js"></script>
     <script src="/js/app.js"></script>
     <script src="/js/settings.js"></script>
 </body>

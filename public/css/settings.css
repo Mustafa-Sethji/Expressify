@@ -151,7 +151,7 @@ body[data-theme] .container .content.preferences-page {
 }
 #preferences .pref-field :is(input, textarea):focus { border-color: var(--accent-color) !important; }
 .pref-field textarea { resize: vertical; min-height: 90px; }
-#preferences .password-field-wrap input { padding-right: 52px; }
+#preferences .password-field-wrap input { padding-left: 48px; }
 #preferences .password-strength-block { margin-top: 10px; }
 #preferences .password-rules {
   display: flex;

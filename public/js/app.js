@@ -355,27 +355,6 @@ function initDmTyping() {
     });
 }
 
-function initPasswordToggles() {
-    document.querySelectorAll('.password-toggle-btn').forEach(function (btn) {
-        if (btn.dataset.bound === '1') return;
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', function () {
-            var wrap = btn.closest('.password-field-wrap');
-            if (!wrap) return;
-            var input = wrap.querySelector('input[type="password"], input[type="text"]');
-            if (!input) return;
-            var isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
-            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
-            var icon = btn.querySelector('i');
-            if (icon) {
-                icon.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
-            }
-        });
-    });
-}
-
 function expressifyPasswordPolicyMet(pwd) {
     if (!pwd || pwd.length <= 8) return false;
     if (!/[A-Z]/.test(pwd)) return false;
@@ -488,7 +467,6 @@ function initSettingsPasswordSubmitGuard() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    initPasswordToggles();
     initPasswordStrengthMeters();
     initRegisterPasswordSubmitGuard();
     initSettingsPasswordSubmitGuard();
