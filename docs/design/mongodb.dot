@@ -1,0 +1,49 @@
+// Render from the project root with neato -n2 -Tpng -Gdpi=180 docs/design/mongodb.dot -o docs/design/mongodb.png
+// Fixed positions in points keep reference arrows clear of the field names.
+digraph Expressify {
+  graph [bgcolor="#101827", pad=0.25, splines=line]
+  node [fontname="Arial", fontcolor="#f8fafc", shape=plain, fontsize=14]
+  edge [color="#abc1da", arrowsize=0.75, penwidth=1.4]
+
+  title [pos="250,620!", label=<<FONT COLOR="#5eead4" POINT-SIZE="20"><B>NEW_EXPRESSIFY</B></FONT>>]
+  legend [pos="250,592!", label="Arrows point to referenced documents. Fields marked * reference users."]
+  node [shape=box, style="rounded,filled", width=2.8, height=1.08, color="#2dd4bf", fillcolor="#113b3e"]
+  chat_messages [pos="0,510!", label=<<B>chat_messages</B><BR/>sender*, receiver*<BR/>content, isRead>]
+  settings [pos="250,510!", label=<<B>settings</B><BR/>user*<BR/>One record per user at most>]
+  friend_requests [pos="500,510!", label=<<B>friend_requests</B><BR/>sender*, receiver*<BR/>status>]
+  users [pos="250,380!", label=<<B>users</B><BR/>_id, email, username<BR/>status, profilePicture>]
+  notifications [pos="500,380!", label=<<B>notifications</B><BR/>user*, relatedUserId*, type<BR/>requestId, postId, commentId>]
+  chat_messages -> users
+  settings -> users
+  friend_requests -> users
+  notifications -> friend_requests
+  notifications -> users
+
+  node [color="#38bdf8", fillcolor="#12344d"]
+  media [pos="0,380!", label=<<B>media</B><BR/>_id, user*<BR/>filePath, fileType>]
+  likes [pos="0,250!", label=<<B>likes</B><BR/>post, user*>]
+  posts [pos="250,250!", label=<<B>posts</B><BR/>_id, user*, media (optional)<BR/>content, place, featured>]
+  post_hashtags [pos="0,120!", label=<<B>post_hashtags</B><BR/>post>]
+  comments [pos="250,120!", label=<<B>comments</B><BR/>_id, post, user*<BR/>content>]
+  comment_likes [pos="250,-10!", label=<<B>comment_likes</B><BR/>comment, user*>]
+  media -> users
+  posts -> users
+  posts -> media
+  likes -> posts
+  post_hashtags -> posts
+  comments -> posts
+  comment_likes -> comments
+  notifications -> posts
+
+  node [color="#c4b5fd", fillcolor="#302653"]
+  report [pos="500,250!", label=<<B>report</B><BR/>contentType, contentId<BR/>reporterId*, reason, status>]
+  admin_notifications [pos="500,120!", label=<<B>admin_notifications</B><BR/>admin, postId<BR/>type, message, isRead>]
+  admins [pos="500,-10!", label=<<B>admins</B><BR/>_id, email, name<BR/>role, passwordVersion>]
+  report -> posts
+  admin_notifications -> posts
+  admin_notifications -> admins
+
+  node [color="#94a3b8", fillcolor="#1e293b"]
+  counters [pos="0,-10!", label=<<B>counters</B><BR/>_id (collection name)<BR/>value>]
+  sessions [pos="250,-115!", width=9.75, height=0.7, label=<<B>sessions</B>   ·   connect-mongo stores session data and expiry for members and admins>]
+}

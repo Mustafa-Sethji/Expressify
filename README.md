@@ -65,7 +65,7 @@ Restart the server. The app reads this optional file separately from credentials
 
 [Zoom into the 2880 × 3000 PNG](docs/design/system-map.png) · [Browse the source tree](FOLDER_STRUCTURE.md)
 
-Read the map from top to bottom. The arrows show which components a request uses. Responses travel back to the browser. The database box groups the main collections by feature. The [MongoDB structure](#mongodb-structure) lists the remaining collections.
+Read the map from top to bottom. The arrows show which components a request uses. Responses travel back to the browser. See the [MongoDB database design](#mongodb-database-design) for all 16 collections and their relationships.
 
 | Follow a path | Where to look in the code |
 | --- | --- |
@@ -93,9 +93,19 @@ See the [flowchart source](docs/design/request-flow.dot), [component diagram](CO
 | Storage and messaging | MongoDB Node.js driver, replica-set transactions, filesystem media and ws WebSockets |
 | Tests | Node test runner, mongodb-memory-server and simulated provider responses |
 
-## MongoDB structure
+<a id="mongodb-structure"></a>
 
-The [store](server/store.js) allocates numeric IDs using counters and adds `createdAt` on insert. References below are document IDs. The table shows key fields and relationships.
+## MongoDB database design
+
+Expressify stores related documents in separate collections in `NEW_EXPRESSIFY`. For example, a photo post stores its author's ID in `posts.user` and its attachment's ID in `posts.media`. The [post route](server/community.js) creates the media and post documents in one transaction. The image itself stays on disk.
+
+[![MongoDB design showing how users, posts, media, comments, messaging and moderation records connect in NEW_EXPRESSIFY](docs/design/mongodb.png)](docs/design/mongodb.png)
+
+[Open the full-size diagram](docs/design/mongodb.png) · [Edit the Graphviz source](docs/design/mongodb.dot)
+
+Arrows show the main references. An asterisk marks a field that holds a `users._id`. The [store](server/store.js) assigns numeric IDs from a separate counter for each collection and adds `createdAt` on insert. Application code resolves references and cleans up related records when a member deletes a post.
+
+### Collections and indexes
 
 | Collection | Purpose and relationships |
 | --- | --- |
@@ -109,10 +119,10 @@ The [store](server/store.js) allocates numeric IDs using counters and adds `crea
 | post_hashtags | Post reference for hashtag associations |
 | friend_requests | sender and receiver → users, status. Unique ordered pair |
 | chat_messages | sender and receiver → users, message history indexed by creation time |
-| notifications | Recipient user and time-ordered activity |
+| notifications | `user` identifies the recipient and `relatedUserId` identifies the actor. Depending on the event, `postId`, `commentId` or `requestId` links to the activity. Indexed by recipient and creation time. |
 | settings | Unique user reference for settings records |
-| report | Unique contentType, contentId and reporterId combination, reason and review status |
-| admin_notifications | Moderation records indexed by postId |
+| report | The post reporting route sets `contentType` to `post` and `contentId` to the post ID. A unique index on `(contentType, contentId, reporterId)` prevents duplicate reports by the same member. |
+| admin_notifications | `admin` references the recipient in `admins`. `postId` references the reported post and is indexed. |
 | counters | Collection name as _id and incrementing value |
 | sessions | Session data and expiry managed by connect-mongo |
 
