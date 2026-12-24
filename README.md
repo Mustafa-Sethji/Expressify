@@ -77,34 +77,9 @@ Read the map from top to bottom. The arrows show which components a request uses
 
 ### Request and response flow
 
-```mermaid
-flowchart TD
-    A[Node startup] --> B[Load dotenv and check configuration]
-    B --> C[Connect MongoDB and check indexes]
-    C --> D[Create MAAS and optional admin if missing]
-    D --> E[HTTP server]
-    E --> F[Express headers and static middleware]
-    F --> G[Public assets and uploads]
-    F --> H[Form parser and MongoDB session]
-    H --> I[Parse allowed uploads and check POST CSRF token]
-    I --> J[Public auth or protected member and admin routes]
-    J --> K[Validate input and permissions]
-    K --> L[Store queries and transactions]
-    K --> M[Save uploaded files]
-    L --> N[EJS page, redirect or API response]
-    K --> O[Error middleware]
-    E --> P[WebSocket upgrade at /ws]
-    P --> Q[Check origin, session and conversation access]
-    Q --> R[Forward typing or persist message]
-    R --> S[Deliver socket event]
-    R --> T[MAAS local reply or Gemini]
-    T --> U[Wikipedia fallback for factual questions]
-    T --> V[Save assistant response]
-    U --> V
-    V --> S
-```
+![Server startup and request flow through Express middleware, routes, storage, WebSocket messaging and MAAS replies](docs/design/request-flow.png)
 
-See the [component diagram](COMPONENT_DIAGRAM.md) and [source tree](FOLDER_STRUCTURE.md).
+See the [flowchart source](docs/design/request-flow.dot), [component diagram](COMPONENT_DIAGRAM.md) and [source tree](FOLDER_STRUCTURE.md).
 
 ## Technologies and middleware
 

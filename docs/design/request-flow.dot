@@ -1,0 +1,57 @@
+// Render from the project root with dot -Tpng -Gdpi=180 docs/design/request-flow.dot -o docs/design/request-flow.png
+digraph Expressify {
+  graph [bgcolor="#101827", pad=0.28, nodesep=0.24, ranksep=0.35]
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=15, fontcolor="#f8fafc", color="#818cf8", fillcolor="#252e52", margin="0.16,0.10"]
+  edge [color="#a5b4cc", arrowsize=0.75]
+
+  A [label="Node startup"]
+  B [label="Load dotenv and check\nconfiguration"]
+  C [label="Connect MongoDB and check\nindexes"]
+  D [label="Create MAAS and optional\nadmin if missing"]
+  E [label="HTTP server"]
+
+  node [color="#38bdf8", fillcolor="#12344d"]
+  F [label="Express headers and static\nmiddleware"]
+  G [label="Public assets and uploads"]
+  H [label="Form parser and MongoDB\nsession"]
+  I [label="Parse allowed uploads and\ncheck POST CSRF token"]
+  J [label="Public auth or protected\nmember and admin routes"]
+  K [label="Validate input and\npermissions"]
+  L [label="Store queries and\ntransactions"]
+  M [label="Save uploaded files"]
+  N [label="EJS page, redirect\nor API response"]
+  O [label="Error middleware"]
+
+  node [color="#2dd4bf", fillcolor="#113b3e"]
+  P [label="WebSocket upgrade at /ws"]
+  Q [label="Check origin, session and\nconversation access"]
+  R [label="Forward typing or persist\nmessage"]
+  S [label="Deliver socket event"]
+  T [label="MAAS local reply or Gemini"]
+  U [label="Wikipedia fallback for\nfactual questions"]
+  V [label="Save assistant response"]
+
+  A -> B
+  B -> C
+  C -> D
+  D -> E
+  E -> F
+  F -> G
+  F -> H
+  H -> I
+  I -> J
+  J -> K
+  K -> L
+  K -> M
+  L -> N
+  K -> O
+  E -> P
+  P -> Q
+  Q -> R
+  R -> S
+  R -> T
+  T -> U
+  T -> V
+  U -> V
+  V -> S
+}
