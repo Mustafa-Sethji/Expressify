@@ -1,4 +1,4 @@
-// Render from the project root with neato -n2 -Tpng -Gdpi=180 docs/design/mongodb.dot -o docs/design/mongodb.png
+// Render from the project root with neato -n2 -Tpng -Gdpi=180 docs/design/mongodb.dot -o docs/design/expressify-mongodb.png
 // Fixed positions in points keep reference arrows clear of the field names.
 digraph Expressify {
   graph [bgcolor="#082688:#0749df", gradientangle=90, pad=0.36, splines=line]

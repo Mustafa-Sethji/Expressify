@@ -1,41 +1,51 @@
-// Render from the project root with dot -Tpng -Gdpi=180 docs/design/request-flow.dot -o docs/design/request-flow.png
+// Render from the project root with neato -n2 -Tpng -Gdpi=180 docs/design/request-flow.dot -o docs/design/expressify-request-flow.png
 digraph Expressify {
-  graph [bgcolor="#101827", pad=0.28, nodesep=0.24, ranksep=0.35]
-  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=15, fontcolor="#f8fafc", color="#818cf8", fillcolor="#252e52", margin="0.16,0.10"]
-  edge [color="#a5b4cc", arrowsize=0.75]
+  graph [bgcolor="#082688:#0749df", gradientangle=90, pad=0.36, splines=line]
+  node [fontname="Arial", fontcolor="#f8fafc", shape=plain, fontsize=15]
+  edge [color="#ffffff", arrowsize=0.75, penwidth=1.8]
 
-  A [label="Node startup"]
-  B [label="Load dotenv and check\nconfiguration"]
-  C [label="Connect MongoDB and check\nindexes"]
-  D [label="Create MAAS and optional\nadmin if missing"]
-  E [label="HTTP server"]
+  brand [pos="65,1090!", label=<<FONT COLOR="#deff48" POINT-SIZE="20"><B>✳ Expressify</B></FONT>>]
+  title [pos="203,1034!", label=<<FONT POINT-SIZE="64"><B>Request flow</B></FONT>>]
+  subtitle [pos="176,982!", label=<<FONT POINT-SIZE="18">One Node.js server for pages and live chat</FONT>>]
+  sticker [pos="654,1046!", label="", shape=none, fixedsize=true, width=2.46, height=2.46,
+           imagescale=true, image="docs/design/request-sticker.png"]
+  groups [pos="370,928!", label=<<B><FONT COLOR="#deff48">●  Startup</FONT>           <FONT COLOR="#fffdf5">●  HTTP requests</FONT>           <FONT COLOR="#a8dfff">●  WebSockets</FONT>           <FONT COLOR="#ffab93">●  MAAS replies</FONT></B>>]
 
-  node [color="#38bdf8", fillcolor="#12344d"]
-  F [label="Express headers and static\nmiddleware"]
-  G [label="Public assets and uploads"]
-  H [label="Form parser and MongoDB\nsession"]
-  I [label="Parse allowed uploads and\ncheck POST CSRF token"]
-  J [label="Public auth or protected\nmember and admin routes"]
-  K [label="Validate input and\npermissions"]
-  L [label="Store queries and\ntransactions"]
-  M [label="Save uploaded files"]
-  N [label="EJS page, redirect\nor API response"]
-  O [label="Error middleware"]
+  node [shape=box, style="rounded,filled", fontcolor="#091943", penwidth=0, width=2.16, height=0.91, fillcolor="#deff48"]
+  A [pos="78,844!", label=<<B>Start Node.js</B>>]
+  B [pos="273,844!", label=<<B>Load dotenv</B><BR/>Check configuration>]
+  C [pos="468,844!", label=<<B>Connect to<BR/>MongoDB</B><BR/>Check indexes>]
+  D [pos="663,844!", label=<<B>Create accounts</B><BR/>MAAS and optional<BR/>admin if missing>]
+  E [pos="370,748!", width=10.29, height=0.7, label=<<B>Start the HTTP server</B>>]
 
-  node [color="#2dd4bf", fillcolor="#113b3e"]
-  P [label="WebSocket upgrade at /ws"]
-  Q [label="Check origin, session and\nconversation access"]
-  R [label="Forward typing or persist\nmessage"]
-  S [label="Deliver socket event"]
-  T [label="MAAS local reply or Gemini"]
-  U [label="Wikipedia fallback for\nfactual questions"]
-  V [label="Save assistant response"]
+  node [fillcolor="#fffdf5", width=4.86]
+  F [pos="175,650!", label=<<B>Express middleware</B><BR/>Set headers and serve static files>]
+  G [pos="80,554!", width=2.22, label=<<B>Serve files</B><BR/>Public assets<BR/>and uploads>]
+  H [pos="268,554!", width=2.28, label=<<B>Parse form data</B><BR/>Load the session<BR/>from MongoDB>]
+  I [pos="175,458!", label=<<B>Check the request</B><BR/>Parse allowed uploads and verify<BR/>the CSRF token on POST requests>]
+  J [pos="175,362!", label=<<B>Choose a route</B><BR/>Public auth or protected<BR/>member and admin routes>]
+  K [pos="175,266!", label=<<B>Validate input and permissions</B>>]
+  L [pos="61,164!", width=1.7, label=<<B>MongoDB</B><BR/>Queries and<BR/>transactions>]
+  M [pos="185,164!", width=1.36, label=<<B>Storage</B><BR/>Save<BR/>uploads>]
+  N [pos="175,62!", label=<<B>Send the HTTP response</B><BR/>EJS page, redirect or API response>]
+  O [pos="299,164!", width=1.45, label=<<B>Errors</B><BR/>Run error<BR/>middleware>]
+
+  node [fillcolor="#a8dfff"]
+  P [pos="565,650!", label=<<B>Upgrade to WebSocket</B><BR/>Connect at /ws>]
+  Q [pos="565,554!", label=<<B>Check access</B><BR/>Verify origin, session and conversation access>]
+  R [pos="565,458!", label=<<B>Handle chat activity</B><BR/>Forward typing events or save a message>]
+  S [pos="565,62!", label=<<B>Deliver the WebSocket event</B><BR/>Send the update to connected clients>]
+
+  node [fillcolor="#ffab93", width=3.64]
+  T [pos="565,362!", label=<<B>Ask MAAS</B><BR/>Reply locally or call Gemini>]
+  U [pos="565,266!", label=<<B>Wikipedia fallback</B><BR/>Look up factual questions>]
+  V [pos="565,164!", label=<<B>Save the assistant’s reply</B>>]
 
   A -> B
   B -> C
   C -> D
-  D -> E
-  E -> F
+  D -> E [pos="e,663,774 663,811 663,801 663,793 663,784"]
+  E -> F [pos="e,175,683 175,723 175,713 175,703 175,693"]
   F -> G
   F -> H
   H -> I
@@ -45,13 +55,14 @@ digraph Expressify {
   K -> M
   L -> N
   K -> O
-  E -> P
+  E -> P [pos="e,565,683 565,723 565,713 565,703 565,693"]
   P -> Q
   Q -> R
-  R -> S
+  // Direct events bypass MAAS. A local or provider reply skips the lookup.
+  R -> S [pos="e,720,95 720,425 720,320 720,210 720,105"]
   R -> T
   T -> U
-  T -> V
+  T -> V [pos="e,434,164 434,362 410,362 410,362 410,338 410,288 410,240 410,188 410,169 410,164 424,164"]
   U -> V
   V -> S
 }

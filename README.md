@@ -77,9 +77,9 @@ Read the map from top to bottom. The arrows show which components a request uses
 
 ### Request and response flow
 
-![Server startup and request flow through Express middleware, routes, storage, WebSocket messaging and MAAS replies](docs/design/request-flow.png)
+![Server startup and request flow through Express middleware, routes, storage, WebSocket messaging and MAAS replies](docs/design/expressify-request-flow.png)
 
-See the [flowchart source](docs/design/request-flow.dot), [component diagram](COMPONENT_DIAGRAM.md) and [source tree](FOLDER_STRUCTURE.md).
+[Open the full-size flowchart](docs/design/expressify-request-flow.png) · [View the Graphviz source](docs/design/request-flow.dot) · [Component diagram](COMPONENT_DIAGRAM.md) · [Source tree](FOLDER_STRUCTURE.md)
 
 ## Technologies and middleware
 
@@ -99,9 +99,9 @@ See the [flowchart source](docs/design/request-flow.dot), [component diagram](CO
 
 Expressify stores related documents in separate collections in `NEW_EXPRESSIFY`. For example, a photo post stores its author's ID in `posts.user` and its attachment's ID in `posts.media`. The [post route](server/community.js) creates the media and post documents in one transaction. The image itself stays on disk.
 
-[![MongoDB design showing how users, posts, media, comments, messaging and moderation records connect in NEW_EXPRESSIFY](docs/design/mongodb.png)](docs/design/mongodb.png)
+[![MongoDB design showing how users, posts, media, comments, messaging and moderation records connect in NEW_EXPRESSIFY](docs/design/expressify-mongodb.png)](docs/design/expressify-mongodb.png)
 
-[Open the full-size diagram](docs/design/mongodb.png) · [Edit the Graphviz source](docs/design/mongodb.dot)
+[Open the full-size diagram](docs/design/expressify-mongodb.png) · [Edit the Graphviz source](docs/design/mongodb.dot)
 
 Arrows show the main references. An asterisk marks a field that holds a `users._id`. The [store](server/store.js) assigns numeric IDs from a separate counter for each collection and adds `createdAt` on insert. Application code resolves references and cleans up related records when a member deletes a post.
 
