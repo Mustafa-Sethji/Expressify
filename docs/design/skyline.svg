@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="154" viewBox="0 0 1200 154" role="img" aria-label="A paper plane flies over the Expressify skyline">
+  <style>
+    @media (prefers-reduced-motion:no-preference){
+      #plane{animation:fly 10s -5s ease-in-out infinite}
+      #trail{animation:dash 2s linear infinite}
+    }
+    @keyframes fly{0%{transform:translate(-80px,70px)}40%{transform:translate(550px,32px) rotate(10deg)}68%{transform:translate(922px,48px)}100%{transform:translate(1290px,18px) rotate(-12deg)}}
+    @keyframes dash{to{stroke-dashoffset:-40}}
+  </style>
+  <rect width="1200" height="154" fill="#113ddd"/>
+  <path id="trail" d="M-10 74Q414 4 707 42T1210 24" stroke="#fff" opacity=".65" stroke-width="2.5" stroke-dasharray="10 10" fill="none"/>
+  <g transform="translate(922 48)" id="plane">
+    <path d="M-52 -18L49 -14L-15 24L-23 3Z" fill="#deff48" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-25 4L47 -14L-17 9L-15 24Z" fill="#0b1953"/>
+  </g>
+  <path fill="#92d4ff" d="M0 117V72H47V96H114V82H173V119H253V89H310V74H331V96H378V112H451V91H516V124H667V102H713V85H765V107H899V90H976V114H1034V80H1105V95H1163V70H1200V154H0Z"/>
+  <path fill="#08194d" d="M0 154V93H34V131H88V110H139V65H165V98H194V135H228V113H277V132H357V97H403V121H475V108H510V140H647V122H738V104H793V137H849V71H892V128H947V107H1007V136H1055V119H1119V81H1148V109H1200V154Z"/>
+  <path stroke="#deff48" stroke-width="6" stroke-dasharray="6 8" d="M6 110H31M149 80H165M149 93H165M366 110H398M366 124H398M858 85H886M858 98H886M1124 93H1146"/>
+</svg>

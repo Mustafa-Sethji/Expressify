@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="344" viewBox="0 0 1200 344" role="img" aria-label="Expressify. Your world, your way.">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102bc6"/><stop offset="1" stop-color="#1364f8"/></linearGradient>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#001889" opacity=".3"/></pattern>
+    <path id="glint" d="M0 -31 Q4 -4 26 0 Q4 4 0 31 Q-4 4 -26 0 Q-4 -4 0 -31Z"/>
+    <path id="clouds" d="M0 178Q56 167 72 233Q147 198 172 283Q249 263 267 320Q356 298 396 344H0Z"/>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;font-weight:900}
+      @media (prefers-reduced-motion:no-preference){
+        #logo{animation:spin 12s linear infinite}
+        #chat{animation:float 4s ease-in-out infinite}
+        #heart{animation:float 4s -2s ease-in-out infinite}
+        #ink{animation:draw 6s ease-in-out infinite}
+      }
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @keyframes float{50%{transform:translateY(-13px) rotate(4deg)}}
+      @keyframes draw{0%,75%,100%{stroke-dashoffset:0}85%{stroke-dashoffset:400}}
+    </style>
+  </defs>
+  <rect width="1200" height="344" fill="url(#sky)"/>
+  <g fill="#fffef4">
+    <use xlink:href="#clouds"/><use xlink:href="#clouds" transform="translate(1200 0) scale(-1 1)"/>
+    <use xlink:href="#clouds" transform="translate(0 42)" fill="url(#dots)"/>
+    <use xlink:href="#clouds" transform="translate(1200 42) scale(-1 1)" fill="url(#dots)"/>
+    <use xlink:href="#glint" transform="translate(274 60) rotate(15) scale(.74)"/>
+    <use xlink:href="#glint" transform="translate(960 232) rotate(-10) scale(.6)"/>
+    <use xlink:href="#glint" transform="translate(977 241) scale(.3)"/>
+  </g>
+  <g transform="translate(246 148)">
+    <path id="logo" d="M0 -56V56 M-56 0H56 M-40 -40L40 40 M-40 40L40 -40" stroke="#deff48" stroke-width="24" stroke-linecap="round"/>
+  </g>
+  <text x="324" y="193" fill="white" font-size="142" textLength="628" lengthAdjust="spacingAndGlyphs" letter-spacing="-6" stroke="#fff" stroke-width="3">Expressify</text>
+  <text x="600" y="267" text-anchor="middle" font-style="italic" font-size="42" letter-spacing="-2" fill="#deff48">Your world, your way.</text>
+  <path id="ink" d="M555 287 Q700 264 803 282Q715 279 620 298" stroke="#deff48" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="450"/>
+  <g transform="translate(1084 112) rotate(12)">
+    <g id="chat">
+      <path d="M-66 -44Q-66 -58 -45 -58H43Q67 -58 67 -35V20Q67 42 43 42H-5L-40 70V42H-45Q-66 42 -66 22Z" fill="#deff48" stroke="white" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M-32 -8h.1M0 -8h.1M32 -8h.1" stroke="#091943" stroke-width="16" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="translate(95 147) rotate(-18)">
+    <path id="heart" d="M0 53L-50 2C-86 -40 -26 -77 0 -40C26 -77 86 -40 50 2Z" fill="#ff5570" stroke="white" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+</svg>

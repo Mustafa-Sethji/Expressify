@@ -20,6 +20,8 @@ Run commands from the directory containing `package.json`.
 | `uploads/` | Locally stored post media and profile pictures |
 | `test/` | Node integration and MAAS tests |
 | `docs/design/` | Current landing page previews and original artwork |
-| `docs/screenshots/` | Earlier interface screenshots and historical diagrams |
+| `docs/API.md` | Browser examples for posts, reactions and live messages |
+| `.github/workflows/tests.yml` | GitHub Actions test workflow |
+| `CONTRIBUTING.md` | Local checks and pull request guide |
 | `.env.example` | Blank settings to copy on a fresh installation |
 | `.env` | Private runtime settings, excluded from source control |

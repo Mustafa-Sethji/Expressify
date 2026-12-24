@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="74" viewBox="0 0 820 74" role="img" aria-label="Node.js 22+, Express 5, MongoDB, WebSockets, EJS">
+  <style>text{font: bold 22px Arial, sans-serif;fill:#091943}rect{stroke:#fff;stroke-width:4}</style>
+  <g transform="translate(5 13) rotate(-3 80 24)">
+    <rect width="163" height="50" rx="25" fill="#deff48"/>
+    <path d="M26 12L38 19V32L26 39L14 32V19Z" stroke="#091943" stroke-width="3" fill="none"/>
+    <text x="46" y="33">Node 22+</text>
+  </g>
+  <g transform="translate(176 11) rotate(2 78 24)">
+    <rect width="151" height="50" rx="25" fill="#1941e5"/>
+    <text x="24" y="33" style="fill:white">Express 5</text>
+  </g>
+  <g transform="translate(335 13) rotate(-2 82 24)">
+    <rect width="164" height="50" rx="25" fill="#a8dfff"/>
+    <path fill="#091943" d="M26 7Q6 30 26 39Q46 30 26 7"/><path d="M26 24V40" stroke="#a8dfff" stroke-width="2"/>
+    <text x="44" y="33">MongoDB</text>
+  </g>
+  <g transform="translate(507 11) rotate(2 100 24)">
+    <rect width="200" height="50" rx="25" fill="#ffab93"/>
+    <path d="M14 20H38L32 14M38 30H14L20 36" stroke="#091943" fill="none" stroke-width="3"/>
+    <text x="46" y="33">WebSockets</text>
+  </g>
+  <g transform="translate(716 13) rotate(-4 48 24)">
+    <rect width="98" height="50" rx="25" fill="#deff48"/>
+    <text x="30" y="33">EJS</text>
+  </g>
+</svg>

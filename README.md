@@ -1,10 +1,50 @@
 # Expressify
 
-A social app for sharing text, photos and videos, finding friends and chatting in real time. Members can react, comment, report posts and talk to MAAS, the built-in assistant. Administrators can review reports, feature posts and manage accounts.
+![Expressify — Your world, your way](docs/design/hero.svg)
+
+[![Node.js 22+, Express 5, MongoDB, WebSockets and EJS](docs/design/stack.svg)](#technologies-and-middleware)
+
+Share a photo, find friends and chat in real time. Ask MAAS a question from the same inbox you use for friends. Administrators can review reports, feature posts and manage accounts.
+
+[![Tests](https://github.com/Mustafa-Sethji/Expressify/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Mustafa-Sethji/Expressify/actions/workflows/tests.yml)
+**[Run locally](#run-your-own-instance)** · [Feature gallery](#feature-gallery) · [Architecture](#application-pipeline) · [Database](#mongodb-database-design) · [API examples](docs/API.md) · [Contribute](CONTRIBUTING.md)
+
+## Feature gallery
+
+<details open>
+<summary><strong>Publish a post, add a place and join the conversation</strong></summary>
+
+![Sky publishes a post tagged Marine Drive, likes it and adds a comment](docs/design/feed.gif)
+
+[View the feed demo at full size](docs/design/feed.gif) · [See how posts are saved](server/community.js)
+
+</details>
+
+<details>
+<summary><strong>Say hello to MAAS in a live chat</strong></summary>
+
+<img align="right" width="104" src="docs/design/maas.png" alt="MAAS, a chrome chat bubble wearing blue headphones">
+
+Open **Messages**, select **MAAS AI** and type **Hello**. Expressify handles this greeting locally. The message and reply travel over the same WebSocket connection.
+
+[Open the chat demo](docs/design/chat.gif) · [Follow the message handler](server/chat.js)
+
+<br clear="right">
+
+![Sky opens the MAAS conversation and receives a personalized greeting](docs/design/chat.gif)
+
+</details>
+
+<details>
+<summary><strong>Compare the desktop and mobile landing pages</strong></summary>
 
 | Desktop | Mobile |
 | --- | --- |
 | ![Desktop landing page with sign-up and login](docs/design/desktop.jpg) | ![Mobile landing page](docs/design/mobile.jpg) |
+
+</details>
+
+![](docs/design/divider.svg)
 
 ## How Expressify works
 
@@ -58,6 +98,8 @@ node -e "const fs = require('node:fs'); fs.writeFileSync('.env.sticker', 'CREATO
 ```
 
 Restart the server. The app reads this optional file separately from credentials. Git ignores it. Anyone who can open the running site can view and save the sticker. Base64 is an encoding, not encryption. Keep personal details in the optional ignored `views/creator.local.ejs` partial only if you want them visible on that instance.
+
+![](docs/design/divider.svg)
 
 ## Application pipeline
 
@@ -130,7 +172,7 @@ Back up MongoDB and both upload directories together. Signing out clears MAAS co
 
 ## First-party routes and APIs
 
-These routes are implemented in this repository. Page routes return HTML or redirects. Member actions require a signed-in session. All POST requests require a CSRF token.
+Try the [browser examples for posts, likes, comments and live chat](docs/API.md). Page routes return HTML or redirects. Member actions require a signed-in session. All POST requests require a CSRF token.
 
 | Method | Path | Purpose or input |
 | --- | --- | --- |
@@ -145,7 +187,7 @@ These routes are implemented in this repository. Page routes return HTML or redi
 | POST | `/posts` | Create a post with content, place and optional media |
 | POST | `/api/likes?post_id=…` | Toggle a like |
 | GET | `/api/get_comments?post_id=…` | Read comments |
-| POST | `/api/comments` | Add with post_id and comment, or delete with action=delete and comment_id |
+| POST | `/api/comments` | Add with action=add, post_id and comment, or delete with action=delete and comment_id |
 | POST | `/api/delete_post`, `/api/report_post` | Send post_id and include reason for a report |
 | POST | `/api/friend_request` | Query parameters user_id, action and optional request_id. Actions include send, accept, reject, cancel and unfriend |
 | GET | `/api/dm/friends`, `/api/dm/history?friendId=…` | Chat contacts and conversation history |
@@ -169,7 +211,11 @@ These routes are implemented in this repository. Page routes return HTML or redi
 | OpenAI | POST `api.openai.com/v1/responses` | Alternate adapter in the MAAS module when only OPENAI_API_KEY is supplied. Normal startup requires Gemini, so this branch is inactive by default |
 | UNPKG | GET `unpkg.com/ogl` | Browser import of the OGL graphics library |
 
+![](docs/design/divider.svg)
+
 ## Development and tests
+
+[GitHub Actions](.github/workflows/tests.yml) runs the test suite on pushes and pull requests with Node.js 22. Tests use temporary storage and simulated provider responses. See the [contributing guide](CONTRIBUTING.md) to get started.
 
 | Command | Purpose |
 | --- | --- |
@@ -178,3 +224,19 @@ These routes are implemented in this repository. Page routes return HTML or redi
 | `npm run tailwind:watch` | Rebuild styles during development |
 | `npm test` | Run integration and provider tests with a temporary replica set and upload directory. The first run may download a MongoDB binary |
 | `node --test test/maas.test.js` | Run only the provider tests |
+
+## Roadmap
+
+- [x] Publish posts with media and locations, then react and comment.
+- [x] Deliver live messages and typing indicators over WebSockets.
+- [x] Review reported posts and manage member accounts.
+- [x] Run integration and MAAS tests in GitHub Actions.
+
+### Ideas for future contributions
+
+- [ ] Add pagination to long conversations while keeping the scroll position stable.
+- [ ] Add browser tests for the mobile composer and chat.
+
+[Back to the top](#expressify) · [Report a bug](https://github.com/Mustafa-Sethji/Expressify/issues/new) · [Browse the source tree](FOLDER_STRUCTURE.md)
+
+[![Paper plane flying over the Expressify skyline. Back to the top.](docs/design/skyline.svg)](#expressify)
